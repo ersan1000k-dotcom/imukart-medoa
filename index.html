@@ -428,8 +428,9 @@
         },
         balance: 1006.00,
         medoaPoints: 145,
+        mealRights: 0,
         topupMode: 'card', // 'card' | 'medoa'
-        medoaTopupPts: 100,
+        medoaMealCount: 1,
         txFilter: 'Son 7 Gün',
         showAllTiers: false,
         cupRights: 2, // Aktif Kampüs Bardağı İade Hakkı
@@ -838,6 +839,12 @@
               <div class="text-[44px] font-bold tracking-[-0.025em] text-[#1A1D1E] dark:text-[#E8F1F1] leading-none">
                 ${formatTL(state.balance)}
               </div>
+              ${state.mealRights > 0 ? `
+                <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-[#EEFBF5] dark:bg-[#162D2A] border border-[#C8EDE0] dark:border-[#244943] text-[#146C4B] dark:text-[#7CE0DC] text-[12px] font-bold">
+                  <span>🍽️</span>
+                  <span>${state.mealRights} Yemek Hakkı Tanımlı</span>
+                </div>
+              ` : ''}
               <div class="w-16 h-[3.5px] bg-[#D6F0EF] dark:bg-[#2A6F70] rounded-full mx-auto mt-5 mb-5"></div>
             </div>
 
@@ -928,9 +935,9 @@
 
     // --- B) KREDİ YÜKLE EKRANI ---
     function renderTopupScreen() {
-      const maxPts = state.medoaPoints;
-      const safePts = maxPts > 0 ? Math.min(Math.max(10, state.medoaTopupPts), maxPts) : 0;
-      const tlEquivalent = safePts / 10; // 10 Puan = ₺1,00 İMÜKART Bakiyesi
+      const maxMeals = Math.floor(state.medoaPoints / 100);
+      const selectedMeals = maxMeals > 0 ? Math.min(Math.max(1, state.medoaMealCount), maxMeals) : 1;
+      const requiredPts = selectedMeals * 100;
 
       return `
         <div class="min-h-full bg-white dark:bg-[#0F1718] flex flex-col theme-transition">
@@ -965,61 +972,69 @@
             </div>
 
             ${state.topupMode === 'medoa' ? `
-              <!-- MEDOA Puanı ile Kredi Yükleme -->
+              <!-- MEDOA Puanı ile Doğrudan Yemek Hakkı Yükleme (100 Puan = 1 Yemek Hakkı) -->
               <div class="space-y-4">
                 <div class="p-4 rounded-2xl bg-[#EEFBF5] dark:bg-[#162829] border border-[#CBECE0] dark:border-[#234340]">
-                  <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-[12px] font-semibold text-[#145338] dark:text-[#95E4C6]">Kullanılabilir MEDOA Puanı</span>
-                    <span class="px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#0F1718] text-[#1B6364] dark:text-[#7CE0DC] text-[10.5px] font-bold">10 Puan = ₺1,00</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-[#0F1718] text-[#1B6364] dark:text-[#7CE0DC] text-[10.5px] font-bold whitespace-nowrap">100 Puan = 1 Yemek</span>
                   </div>
                   <div class="text-[28px] font-extrabold text-[#143E3F] dark:text-[#E8F1F1] leading-tight">
                     ${state.medoaPoints} <span class="text-[15px] font-bold text-[#33908D]">Puan</span>
                   </div>
-                  <div class="text-[11.5px] text-slate-600 dark:text-slate-400 mt-1">
-                    Mevcut İMÜKART Bakiyeniz: <strong>${formatTL(state.balance)}</strong>
+                  <div class="text-[12px] text-slate-600 dark:text-slate-400 mt-1">
+                    Tanımlı Yemek Hakkınız: <strong>${state.mealRights} Adet</strong>
                   </div>
                 </div>
 
-                ${maxPts < 10 ? `
+                ${maxMeals < 1 ? `
                   <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-center">
                     <div class="text-[13.5px] font-bold text-amber-800 dark:text-amber-300">Yetersiz MEDOA Puanı</div>
-                    <div class="text-[12px] text-amber-700/80 dark:text-amber-300/80 mt-1">İMÜKART bakiyesine aktarım için en az 10 MEDOA Puanı gereklidir.</div>
+                    <div class="text-[12px] text-amber-700/85 dark:text-amber-300/80 mt-1">
+                      1 yemek hakkı yükleyebilmek için en az <strong>100 MEDOA Puanı</strong> gereklidir. (${100 - state.medoaPoints} puan daha kazanmalısınız.)
+                    </div>
                     <button type="button" onclick="navigate('medoa')" class="mt-3 px-4 py-2 rounded-xl bg-[#33908D] text-white text-[12.5px] font-bold">MEDOA'ya Git</button>
                   </div>
                 ` : `
                   <div class="p-4 rounded-2xl bg-[#F8FAFA] dark:bg-[#162224] border border-[#E5ECEC] dark:border-[#233538] space-y-3.5">
                     <div class="flex items-center justify-between">
-                      <label class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Aktarılacak Puan</label>
-                      <span class="text-[14px] font-extrabold text-[#189A60]">+${formatTL(tlEquivalent)}</span>
+                      <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] flex items-center justify-center text-[22px]">🍽️</div>
+                        <div>
+                          <div class="text-[14px] font-bold text-slate-800 dark:text-[#E8F1F1]">Yemekhane Yemek Hakkı</div>
+                          <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Her 100 Puan = 1 Yemek Hakkı</div>
+                        </div>
+                      </div>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                      <input type="range" min="10" max="${maxPts}" step="1" value="${safePts}" oninput="updateMedoaTopupPts(this.value)" class="flex-1 accent-[#33908D]"/>
-                      <input type="number" min="10" max="${maxPts}" value="${safePts}" onchange="updateMedoaTopupPts(this.value)" class="w-20 px-2.5 py-2 rounded-xl bg-white dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-center text-[14px] font-bold text-slate-800 dark:text-[#E8F1F1]"/>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">
-                      ${[50, 100, 200].map(p => `
-                        <button type="button" onclick="updateMedoaTopupPts(${p})" ${maxPts < p ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-[11.5px] font-bold border border-[#D4DFE2] dark:border-[#2B4043] bg-white dark:bg-[#0F1718] text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:border-[#33908D] transition">
-                          ${p} P (${formatTL(p / 10)})
-                        </button>
-                      `).join('')}
-                      <button type="button" onclick="updateMedoaTopupPts(${maxPts})" class="px-3 py-1.5 rounded-xl text-[11.5px] font-bold bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1B6364] dark:text-[#7CE0DC]">
-                        Tümü (${maxPts} P)
-                      </button>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-[#233538]">
+                      <span class="text-[13px] font-semibold text-slate-700 dark:text-slate-300">Yüklenecek Adet</span>
+                      <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals - 1})" ${selectedMeals <= 1 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-white dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#33908D] transition">−</button>
+                        <span class="min-w-[28px] text-center text-[16px] font-extrabold text-[#1B6364] dark:text-[#7CE0DC]">${selectedMeals}</span>
+                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals + 1})" ${selectedMeals >= maxMeals ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-white dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#33908D] transition">+</button>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="p-3.5 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] flex items-center justify-between text-[13px]">
-                    <span class="text-slate-500 dark:text-slate-400">Yükleme Sonrası Bakiye:</span>
-                    <span class="font-extrabold text-slate-900 dark:text-[#E8F1F1]">${formatTL(state.balance + tlEquivalent)}</span>
+                  <div class="p-3.5 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] space-y-1.5 text-[13px]">
+                    <div class="flex items-center justify-between">
+                      <span class="text-slate-500 dark:text-slate-400">Harcanacak Puan:</span>
+                      <span class="font-bold text-[#E54D42]">-${requiredPts} Puan</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-slate-500 dark:text-slate-400">Yükleme Sonrası Kalan Puan:</span>
+                      <span class="font-bold text-slate-800 dark:text-[#E8F1F1]">${state.medoaPoints - requiredPts} Puan</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[#233538]">
+                      <span class="text-slate-500 dark:text-slate-400">Toplam Yemek Hakkınız:</span>
+                      <span class="font-extrabold text-[#189A60]">${state.mealRights + selectedMeals} Yemek Hakkı</span>
+                    </div>
                   </div>
 
-                  <button type="button" onclick="handleMedoaTopup(${safePts})" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M7 19H4.8a1.8 1.8 0 0 1-1.56-2.66L7.2 9.5M11 19h8.2a1.8 1.8 0 0 0 1.56-2.68l-1.5-2.62M9.34 5.81l1.1-1.89a1.8 1.8 0 0 1 3.1 0l3.94 6.84"/>
-                    </svg>
-                    <span>${safePts} Puan ile ${formatTL(tlEquivalent)} Yükle</span>
+                  <button type="button" onclick="handleMedoaMealTopup(${selectedMeals})" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
+                    <span>🍽️</span>
+                    <span>${requiredPts} Puan ile ${selectedMeals} Yemek Hakkı Yükle</span>
                   </button>
                 `}
               </div>
@@ -1101,28 +1116,29 @@
       `;
     }
 
-    function updateMedoaTopupPts(val) {
-      const maxPts = state.medoaPoints;
+    function updateMedoaMealCount(val) {
+      const maxMeals = Math.max(1, Math.floor(state.medoaPoints / 100));
       let num = parseInt(val, 10);
-      if (isNaN(num) || num < 10) num = Math.min(10, maxPts);
-      if (num > maxPts) num = maxPts;
-      state.medoaTopupPts = num;
+      if (isNaN(num) || num < 1) num = 1;
+      if (num > maxMeals) num = maxMeals;
+      state.medoaMealCount = num;
       render();
     }
 
-    function handleMedoaTopup(pts) {
-      if (pts < 10 || state.medoaPoints < pts) return;
-      const tlAmount = pts / 10;
-      state.medoaPoints -= pts;
-      state.balance += tlAmount;
+    function handleMedoaMealTopup(mealCount) {
+      const requiredPts = mealCount * 100;
+      if (mealCount < 1 || state.medoaPoints < requiredPts) return;
+      state.medoaPoints -= requiredPts;
+      state.mealRights += mealCount;
+      state.medoaMealCount = 1;
       addTransaction({
-        title: `MEDOA Puan Aktarımı (-${pts} P)`,
-        amount: '+' + formatTL(tlAmount),
-        type: 'earn',
+        title: `Yemekhane • ${mealCount} Yemek Hakkı Yüklendi`,
+        amount: `-${requiredPts} Puan`,
+        type: 'expense',
         category: 'both'
       });
       navigate('home');
-      showToast(`${pts} MEDOA Puanı ile ${formatTL(tlAmount)} bakiye yüklendi.`);
+      showToast(`${requiredPts} MEDOA Puanı ile ${mealCount} Yemek Hakkı İMÜKART'ınıza yüklendi.`);
     }
 
     function handleCardTopup(e) {
@@ -2139,6 +2155,9 @@
     function redeemReward(place, title, pts, prefix = 'MDA', alsoLogImukart = false) {
       if (state.medoaPoints < pts) return;
       state.medoaPoints -= pts;
+      if (place === 'Yemekhane') {
+        state.mealRights += 1;
+      }
       const code = `MEDOA-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
       const coupon = {
         code,

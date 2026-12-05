@@ -12,7 +12,8 @@
   <link id="faviconLink" rel="icon" type="image/png" sizes="512x512" href="" />
   <link id="pwaManifestLink" rel="manifest" href="" />
   <title>Imukart • MEDOA Akıllı Depozito İade Sistemi</title>
-  <!-- Orijinal Imukart Ana Ekran Simgesini (PNG) Dinamik Üreten Betik -->
+
+  <!-- Orijinal Imukart Ana Ekran Simgesini (512x512 PNG) Dinamik Üreten Betik -->
   <script>
     (function generateImukartAppIcon() {
       try {
@@ -22,7 +23,7 @@
         canvas.height = size;
         const ctx = canvas.getContext('2d');
 
-        // 1. Beyazdan yumuşak buz mavisi-turkuaza arka plan geçişi (iOS tam kare doldurma)
+        // 1. Beyazdan buz mavisi-turkuaza geçişli arka plan
         const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
         bgGrad.addColorStop(0.0, '#FFFFFF');
         bgGrad.addColorStop(0.36, '#F4FAFB');
@@ -31,7 +32,7 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // 2. Orijinal İMÜ amblemi yolu (sol tek çubuk + basamaklı kemer + sağ U form)
+        // 2. Orijinal İMÜ amblemi yolu
         function traceImuEmblem(c) {
           c.beginPath();
           // Sol tek dikey çubuk
@@ -64,7 +65,7 @@
           c.closePath();
         }
 
-        // Yumuşak dış gölge
+        // Dış gölge ve turkuaz dolgu
         ctx.save();
         ctx.shadowColor = 'rgba(30, 95, 105, 0.24)';
         ctx.shadowBlur = 14;
@@ -78,7 +79,7 @@
         ctx.fill();
         ctx.restore();
 
-        // Parlak üst cam / bevel kenar vurgusu
+        // Parlak kabartma kenar vurgusu
         ctx.save();
         const edgeGrad = ctx.createLinearGradient(0, 122, 0, 384);
         edgeGrad.addColorStop(0.0, 'rgba(175, 250, 255, 0.85)');
@@ -96,7 +97,7 @@
         if (touchIcon) touchIcon.href = pngUrl;
         if (favIcon) favIcon.href = pngUrl;
 
-        // Android & PWA Manifest bağlantısı
+        // Web App Manifest
         const manifest = {
           name: 'Imukart',
           short_name: 'Imukart',
@@ -111,16 +112,16 @@
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestLink = document.getElementById('pwaManifestLink');
         if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
-      } catch (e) {
-        // Canvas desteklenmezse sessizce devam et
-      }
+      } catch (e) {}
     })();
   </script>
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -159,17 +160,17 @@
       padding: 0;
       overscroll-behavior-y: none;
     }
-    /* iOS Safe Area helpers for native full-screen PWA look */
+    /* iOS Safe Area helpers: Logo ve metinler asla bulanıklık alanına girmez */
     .pt-safe-header {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 38px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
     }
     .pt-safe-bar {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 34px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 36px);
     }
     .nav-bottom-safe {
       bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
     }
-    @media (min-width: 768px) {
+    @media (min-width: 481px) {
       .pt-safe-header {
         padding-top: 14px;
       }
@@ -180,7 +181,6 @@
         bottom: 18px;
       }
     }
-    /* Hide scrollbars inside mobile viewport for native app feel */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -188,7 +188,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Animations */
     @keyframes slideDownToast {
       0% { transform: translateY(-100%); opacity: 0; }
       100% { transform: translateY(0); opacity: 1; }
@@ -218,11 +217,9 @@
     .press-anim {
       animation: compressPress 0.9s ease-in-out infinite;
     }
-    /* Smooth Dark Mode Transitions */
     .theme-transition {
       transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
-    /* Horizontal swipe/drag scroll feel */
     [data-hscroll] {
       cursor: grab;
       scroll-behavior: smooth;
@@ -235,21 +232,21 @@
     }
   </style>
 </head>
-<body class="bg-[#1E6B6B] md:bg-[#E6ECEC] md:py-6 md:px-4 min-h-[100dvh] flex items-center justify-center overflow-x-hidden">
+<body class="bg-[#1E6B6B] min-[481px]:bg-[#E6ECEC] min-[481px]:py-6 min-[481px]:px-4 min-h-[100dvh] flex items-center justify-center overflow-x-hidden">
 
-  <!-- Main Presentation Wrapper -->
-  <div class="w-full max-w-[1040px] flex flex-col md:flex-row items-center md:items-start justify-center gap-6">
+  <!-- Ana Sunum & Mobil Görünüm Kapsayıcısı -->
+  <div class="w-full max-w-[1040px] flex flex-col min-[481px]:flex-row items-center min-[481px]:items-start justify-center gap-6">
 
-    <!-- ==================== PHONE FRAME (Responsive: Fullscreen on Mobile, Clean Centered iPhone Frame on Desktop) ==================== -->
-    <div id="appRoot" class="fixed inset-0 md:relative md:inset-auto w-full h-full md:w-[396px] md:h-[836px] md:max-h-[92vh] bg-white dark:bg-[#0F1718] md:rounded-[48px] md:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] md:border-[10px] md:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
+    <!-- ==================== TELEFON ÇERÇEVESİ (Mobilde tam ekran fixed inset-0, Masaüstünde ortalanmış iPhone çerçevesi) ==================== -->
+    <div id="appRoot" class="fixed inset-0 min-[481px]:relative min-[481px]:inset-auto w-full h-full min-[481px]:w-[396px] min-[481px]:h-[836px] min-[481px]:max-h-[92vh] bg-white dark:bg-[#0F1718] min-[481px]:rounded-[48px] min-[481px]:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] min-[481px]:border-[10px] min-[481px]:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
 
-      <!-- iOS Status Bar (Visible on Desktop Frame & Top of App) -->
-      <div id="statusBar" class="hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none transition-colors duration-200">
-        <span id="liveClock">08:30</span>
+      <!-- iOS Durum Çubuğu (Masaüstü çerçevesinde canlı saat SS:DD) -->
+      <div id="statusBar" class="hidden min-[481px]:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none transition-colors duration-200">
+        <span id="liveClock">10:03</span>
         <!-- Dynamic Island -->
         <div class="w-[96px] h-[24px] bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-2.5"></div>
         <div class="flex items-center gap-1.5">
-          <!-- Signal -->
+          <!-- Sinyal -->
           <svg class="w-4 h-3.5" viewBox="0 0 18 12" fill="currentColor">
             <rect x="0" y="7" width="3" height="5" rx="0.8"/>
             <rect x="4.5" y="5" width="3" height="7" rx="0.8"/>
@@ -260,16 +257,16 @@
           <svg class="w-4 h-3.5" viewBox="0 0 16 12" fill="currentColor">
             <path d="M8 9.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm-3.2-2a5.2 5.2 0 0 1 6.4 0 .8.8 0 0 1-1 1.25 3.6 3.6 0 0 0-4.4 0 .8.8 0 1 1-1-1.25zm-2.8-2.6a9.2 9.2 0 0 1 12 0 .8.8 0 1 1-1.05 1.2 7.6 7.6 0 0 0-9.9 0A.8.8 0 0 1 2 5z"/>
           </svg>
-          <!-- Battery 100 -->
+          <!-- Batarya 100 -->
           <div class="flex items-center gap-0.5">
             <div class="px-1.5 py-[1px] rounded-[5px] bg-[#22C55E] text-white text-[10px] font-bold leading-tight">100</div>
           </div>
         </div>
       </div>
 
-      <!-- Global Toast Notification (Top Sliding Green Bar) -->
-      <div id="toastContainer" class="hidden absolute top-0 left-0 right-0 z-50 md:pt-10 px-0">
-        <div id="toastBar" class="bg-[#18A34A] text-white px-4 pt-[calc(env(safe-area-inset-top,0px)+28px)] md:pt-3.5 pb-3.5 flex items-center justify-between shadow-lg toast-enter">
+      <!-- Üstten Kayan Yeşil Başarı Bildirimi (Toast) -->
+      <div id="toastContainer" class="hidden absolute top-0 left-0 right-0 z-50 min-[481px]:pt-10 px-0">
+        <div id="toastBar" class="bg-[#18A34A] text-white px-4 pt-[calc(env(safe-area-inset-top,0px)+28px)] min-[481px]:pt-3.5 pb-3.5 flex items-center justify-between shadow-lg toast-enter">
           <div class="flex items-center gap-2.5">
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="9.5"/>
@@ -285,12 +282,12 @@
         </div>
       </div>
 
-      <!-- ==================== MAIN SCROLLABLE VIEWPORT ==================== -->
+      <!-- ==================== ANA KAYDIRILABİLİR EKRAN ALANI ==================== -->
       <div id="screenContainer" class="flex-1 overflow-y-auto overscroll-none no-scrollbar relative bg-white dark:bg-[#0F1718] theme-transition">
-        <!-- Dynamic Screen Content Rendered Here -->
+        <!-- Aktif ekran içeriği burada render edilir -->
       </div>
 
-      <!-- ==================== FLOATING PILL NAVIGATION BAR ==================== -->
+      <!-- ==================== HAVADA DURAN HAP ALT GEZİNME ÇUBUĞU (FLOATING PILL) ==================== -->
       <div id="bottomNavWrapper" class="absolute nav-bottom-safe left-0 right-0 px-4 z-30 pointer-events-none">
         <nav class="pointer-events-auto mx-auto max-w-[356px] bg-white/95 dark:bg-[#162224]/95 backdrop-blur-md border border-[#E7EAEC] dark:border-[#243639] rounded-full shadow-[0_6px_24px_rgba(0,0,0,0.08)] p-[5px] flex items-center justify-between theme-transition">
           <button onclick="navigate('home')" id="nav-home" class="nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200">
@@ -331,56 +328,46 @@
         </nav>
       </div>
 
-      <!-- ==================== MODALS & BOTTOM SHEETS CONTAINER ==================== -->
+      <!-- ==================== ALT SAYFALAR / MINI MODALLAR (BOTTOM SHEETS) ==================== -->
       <div id="modalOverlay" class="hidden absolute inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-end justify-center" onclick="if(event.target === this) closeModal()">
         <div id="modalContent" class="w-full max-h-[88%] bg-white dark:bg-[#162224] rounded-t-[28px] overflow-y-auto no-scrollbar sheet-enter shadow-2xl theme-transition">
-          <!-- Dynamic Modal Content -->
+          <!-- Dinamik modal içeriği -->
         </div>
       </div>
 
     </div>
 
-    <!-- ==================== DESKTOP PRESENTATION / LIVE DEMO PANEL (Varsayılan Gizli — Klavyeden 'D' ile Aç/Kapat) ==================== -->
+    <!-- ==================== GİZLİ MASAÜSTÜ SUNUM / CANLI DEMO PANELİ (Klavyeden 'D' ile Aç/Kapat) ==================== -->
     <div id="desktopSidePanel" class="hidden flex-col w-[300px] shrink-0">
-      <div class="bg-white/90 backdrop-blur-md border border-[#D7E2E2] rounded-[24px] p-5 shadow-[0_12px_36px_rgba(27,99,100,0.08)]">
+      <div class="bg-white/95 backdrop-blur-md border border-[#D7E2E2] rounded-[24px] p-5 shadow-[0_12px_36px_rgba(30,107,107,0.12)]">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#18A34A] animate-pulse"></span>
-            <h2 class="text-[14px] font-bold text-[#143E3F]">Sunum / Canlı Demo</h2>
+            <h2 class="text-[14px] font-bold text-[#143E3F]">Canlı Demo Kontrol Paneli</h2>
           </div>
-          <button onclick="toggleDesktopDemoPanel()" class="text-[11px] font-semibold text-[#33908D] hover:underline">Kapat (D)</button>
+          <button onclick="toggleDesktopDemoPanel()" class="text-[11px] font-semibold text-[#2F9493] hover:underline">Gizle (D)</button>
         </div>
 
-        <div id="demoPanelBody" class="space-y-2.5">
+        <div class="space-y-2.5">
           <p class="text-[12px] text-slate-500 leading-relaxed mb-3">
-            İMÜKART + MEDOA entegrasyonunu sunum sırasında tek tıkla test edin:
+            Sunum sırasında MEDOA senaryolarını tek tıkla test edin:
           </p>
 
           <button onclick="demoAddPoints(100)" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#EEFBF5] hover:bg-[#dcf5ea] text-[#145338] font-semibold text-[13px] transition text-left">
             <span class="w-8 h-8 rounded-xl bg-[#189A60] text-white flex items-center justify-center shrink-0 font-bold text-[12px]">+100</span>
             <div>
               <div>+100 Puan Ekle</div>
-              <div class="text-[11px] font-normal text-[#189A60]">Harcama & kod testi için</div>
+              <div class="text-[11px] font-normal text-[#189A60]">Yemek & kahve harcama testi için</div>
             </div>
           </button>
 
-          <button onclick="demoBoostTier()" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#E9F7F5] hover:bg-[#d7f0ec] text-[#1B6364] font-semibold text-[13px] transition text-left">
-            <span class="w-8 h-8 rounded-xl bg-[#33908D] text-white flex items-center justify-center shrink-0">
+          <button onclick="demoBoostTier()" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#E9F7F5] hover:bg-[#d7f0ec] text-[#1E6B6B] font-semibold text-[13px] transition text-left">
+            <span class="w-8 h-8 rounded-xl bg-[#2F9493] text-white flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <div>
-              <div>Kademe Yükselt</div>
-              <div class="text-[11px] font-normal text-[#2D6E6F]">Bir üst çarpanı test et</div>
-            </div>
-          </button>
-
-          <button onclick="openDoaSimulator('return')" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#F4F7F7] hover:bg-[#e8efef] text-slate-800 font-semibold text-[13px] transition text-left">
-            <span class="w-8 h-8 rounded-xl bg-[#1B6364] text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.56-2.66L7.2 9.5M11 19h8.2a1.8 1.8 0 0 0 1.56-2.68l-1.5-2.62M9.34 5.81l1.1-1.89a1.8 1.8 0 0 1 3.1 0l3.94 6.84"/></svg>
-            </span>
-            <div>
-              <div>Otomatik Makine Simülasyonu</div>
-              <div class="text-[11px] font-normal text-slate-500">Sensörle makine otomatik algılanır</div>
+              <div>Kademe Önizle (Yükselt)</div>
+              <div class="text-[11px] font-normal text-[#2D6E6F]">Bir sonraki kademe çarpanına geç</div>
             </div>
           </button>
 
@@ -400,22 +387,13 @@
           </div>
         </div>
       </div>
-
-      <!-- Mini Project Info Card -->
-      <div class="mt-4 bg-[#1B6364] text-white rounded-[24px] p-5 shadow-md">
-        <div class="text-[11px] uppercase tracking-wider text-[#B8E3E0] font-semibold mb-1">Göztepe Kuzey Yerleşkesi</div>
-        <div class="text-[15px] font-bold mb-1.5">MEDOA Pilot Projesi</div>
-        <p class="text-[12px] text-white/80 leading-relaxed">
-          "Atıkları Dönüştür, Puanları Götür" — Otomatik makine algılama, ağırlık bazlı atık pil modülü, sticker'sız dijital fiş onayı ve 1 Puan = ₺1 indirim kodu entegrasyonu.
-        </p>
-      </div>
     </div>
 
   </div>
 
-  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <!-- ==================== UYGULAMA MANTIĞI ==================== -->
   <script>
-    // --- APPLICATION STATE ---
+    // --- BAŞLANGIÇ DURUMU (STATE) ---
     function getInitialState() {
       return {
         currentScreen: 'home', // 'home', 'medoa', 'menu', 'profile', 'topup', 'password', 'login'
@@ -436,12 +414,15 @@
         cupRights: 2, // Aktif Kampüs Bardağı İade Hakkı
         activeCoupons: [],
         autoMachineIndex: 0,
+        // Birikimli çarpan bonus sayacı (Örn. 1,25x çarpanında her 4 baz puanda +1 bonus puan)
+        bonusPool: 0,
         waste: {
-          plastic: 42,
-          glass: 22,
-          aluminum: 30,
-          batteryGrams: 200, // 50g = 1 birim -> 4 birim (toplam 118 birim -> 1.50x)
-          cups: 20
+          plastic: 42,       // 42 birim (1 tanesi = 1 baz puan)
+          glass: 22,         // 22 birim (1 tanesi = 2 baz puan)
+          aluminum: 30,      // 30 birim (1 tanesi = 1 baz puan)
+          batteryGrams: 200, // 20g = 1 birim -> 10 birim (20g = 1 baz puan)
+          cups: 20           // 20 birim (1 tanesi = 1 baz puan)
+          // Toplam birim = 42 + 22 + 30 + 10 + 20 = 124 birim -> Kademe 3 (100-149) Aktif Dönüştürücü (1,50x)
         },
         machines: [
           {
@@ -479,13 +460,13 @@
           }
         ],
         transactions: [
-          { id: 1, timestamp: 1796385600000, title: 'Coffy • 1 Orta Boy Kahve', date: '04.12.2026', amount: '-50 Puan', type: 'expense', category: 'medoa', daysAgo: 1 },
-          { id: 2, timestamp: 1796299200000, title: 'MEDOA • DOA-02 Kütüphane', date: '03.12.2026', amount: '+15 Puan', type: 'earn', category: 'medoa', daysAgo: 2 },
-          { id: 3, timestamp: 1796212800000, title: 'Yemekhane', date: '02.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 3 },
-          { id: 4, timestamp: 1796126400000, title: 'Yemekhane', date: '01.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 4 },
-          { id: 5, timestamp: 1795694400000, title: 'Zeytin Cafe • Çay-Kahve', date: '26.11.2026', amount: '-25 Puan', type: 'expense', category: 'medoa', daysAgo: 9 },
-          { id: 6, timestamp: 1795348800000, title: 'MEDOA • DOA-03 B Blok', date: '22.11.2026', amount: '+24 Puan', type: 'earn', category: 'medoa', daysAgo: 13 },
-          { id: 7, timestamp: 1794312000000, title: 'Kredi Yükleme', date: '10.11.2026', amount: '+₺250,00', type: 'earn', category: 'imukart', daysAgo: 25 }
+          { id: 1, timestamp: 1796452800000, title: 'Coffy • 1 Orta Boy Kahve', date: '05.12.2026 • 09:15', amount: '-50 Puan', type: 'expense', category: 'medoa', daysAgo: 0 },
+          { id: 2, timestamp: 1796385600000, title: 'MEDOA • DOA-02 Kütüphane', date: '04.12.2026 • 14:20', amount: '+15 Puan', type: 'earn', category: 'medoa', daysAgo: 1 },
+          { id: 3, timestamp: 1796299200000, title: 'Yemekhane', date: '03.12.2026 • 12:35', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 2 },
+          { id: 4, timestamp: 1796212800000, title: 'Yemekhane', date: '02.12.2026 • 12:18', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 3 },
+          { id: 5, timestamp: 1795694400000, title: 'Zeytin Cafe • Çay-Kahve', date: '26.11.2026 • 15:40', amount: '-25 Puan', type: 'expense', category: 'medoa', daysAgo: 9 },
+          { id: 6, timestamp: 1795348800000, title: 'MEDOA • DOA-03 B Blok', date: '22.11.2026 • 11:10', amount: '+24 Puan', type: 'earn', category: 'medoa', daysAgo: 13 },
+          { id: 7, timestamp: 1794312000000, title: 'Kredi Yükleme', date: '10.11.2026 • 10:05', amount: '+₺250,00', type: 'earn', category: 'imukart', daysAgo: 25 }
         ]
       };
     }
@@ -493,7 +474,7 @@
     let state = getInitialState();
     let txSeq = 1;
 
-    // --- LIVE REAL-TIME CLOCK ---
+    // --- GERÇEK ZAMANLI CANLI SAAT (SS:DD) ---
     function updateLiveClock() {
       const clockEl = document.getElementById('liveClock');
       if (!clockEl) return;
@@ -503,7 +484,7 @@
       clockEl.textContent = `${hh}:${mm}`;
     }
 
-    // --- CHRONOLOGICAL TRANSACTION HELPERS ---
+    // --- KRONOLOJİK HESAP HAREKETİ YARDIMCILARI ---
     function getTodayDateStr() {
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, '0');
@@ -539,7 +520,7 @@
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
-    // --- DEMO PANEL TOGGLE (Keyboard 'D' or ?demo=1) ---
+    // --- GİZLİ MASAÜSTÜ DEMO PANELİ ('D' TUŞU) ---
     function toggleDesktopDemoPanel() {
       const panel = document.getElementById('desktopSidePanel');
       if (!panel) return;
@@ -552,7 +533,6 @@
       }
     }
 
-    // --- DEMO HELPER ACTIONS ---
     function demoAddPoints(pts) {
       state.medoaPoints += pts;
       addTransaction({
@@ -568,13 +548,13 @@
     function demoBoostTier() {
       const info = getCurrentTierInfo();
       if (!info.next) {
-        showToast('Zaten Maksimum Çarpan (2,00x) kademesindesiniz!');
+        showToast('Zaten Kademe 5 • Maksimum Çarpan (2,00x) seviyesindesiniz!');
         return;
       }
       state.waste.plastic += info.remaining;
       render();
       const updated = getCurrentTierInfo();
-      showToast(`Kademe yükseldi: ${updated.current.name} (${updated.current.label})!`);
+      showToast(`Kademe yükseldi: Kademe ${updated.current.level} • ${updated.current.name} (${updated.current.label})!`);
     }
 
     function resetDemoState() {
@@ -589,17 +569,18 @@
       showToast('Demo başlangıç durumuna sıfırlandı.');
     }
 
-    // --- TIER SYSTEM ---
+    // --- 5 KADEMELİ DİNAMİK ÇARPAN SİSTEMİ (0-49, 50-99, 100-149, 150-199, 200+) ---
     const TIERS = [
-      { name: 'Başlangıç Seviyesi', min: 0, max: 50, multiplier: 1.00, label: '1,00x' },
-      { name: 'Düzenli Katılımcı', min: 51, max: 100, multiplier: 1.25, label: '1,25x' },
-      { name: 'Aktif Dönüştürücü', min: 101, max: 150, multiplier: 1.50, label: '1,50x' },
-      { name: 'Sürdürülebilirlik Elçisi', min: 151, max: 200, multiplier: 1.75, label: '1,75x' },
-      { name: 'Maksimum Çarpan', min: 201, max: Infinity, multiplier: 2.00, label: '2,00x' }
+      { level: 1, name: 'Başlangıç Seviyesi', min: 0, max: 49, multiplier: 1.00, label: '1,00x', rule: 'Standart baz puan (1,00x)' },
+      { level: 2, name: 'Düzenli Katılımcı', min: 50, max: 99, multiplier: 1.25, label: '1,25x', rule: 'Her 4 atık/baz puanda +1 bonus puan' },
+      { level: 3, name: 'Aktif Dönüştürücü', min: 100, max: 149, multiplier: 1.50, label: '1,50x', rule: 'Her 2 atık/baz puanda +1 bonus puan' },
+      { level: 4, name: 'Sürdürülebilirlik Elçisi', min: 150, max: 199, multiplier: 1.75, label: '1,75x', rule: 'Her 4 atık/baz puanda +3 bonus puan' },
+      { level: 5, name: 'Maksimum Çarpan', min: 200, max: Infinity, multiplier: 2.00, label: '2,00x', rule: 'Her atık/baz puanda +1 bonus puan (2 katı)' }
     ];
 
+    // Atık pil: 20 gram = 1 birim (1 puan)
     function getTotalUnits() {
-      const batteryUnits = Math.floor(state.waste.batteryGrams / 50);
+      const batteryUnits = Math.floor(state.waste.batteryGrams / 20);
       return state.waste.plastic + state.waste.glass + state.waste.aluminum + batteryUnits + state.waste.cups;
     }
 
@@ -625,11 +606,24 @@
       return { total, current, next, progress, remaining, currentIdx };
     }
 
+    // Çarpanlı puan hesaplama (Örn: 1,25x ise her 4 baz puanda +1 tam bonus puan kazandırır)
+    function calculateEarnedWithMultiplier(basePts, multiplier, dryRun = true) {
+      const bonusNumerator = Math.round((multiplier - 1) * 4); // 1.00->0, 1.25->1, 1.50->2, 1.75->3, 2.00->4
+      const totalNumerator = state.bonusPool + (basePts * bonusNumerator);
+      const bonusEarned = Math.floor(totalNumerator / 4);
+      const nextPool = totalNumerator % 4;
+      const totalEarned = basePts + bonusEarned;
+      if (!dryRun) {
+        state.bonusPool = nextPool;
+      }
+      return { basePts, bonusEarned, totalEarned, nextPool };
+    }
+
     function formatTL(val) {
       return '₺' + val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // --- IMU CORPORATE SVG LOGO (Birebir İMÜKART & İkon oranları) ---
+    // --- KURUMSAL İMÜ SVG LOGOSU ---
     function getImuLogoSVG(size = 'md') {
       const h = size === 'sm' ? 'h-8' : 'h-[42px]';
       return `
@@ -646,7 +640,7 @@
       `;
     }
 
-    // --- TOAST NOTIFICATIONS ---
+    // --- TOAST BİLDİRİMİ ---
     let toastTimeout = null;
     function showToast(message) {
       const container = document.getElementById('toastContainer');
@@ -663,7 +657,7 @@
       document.getElementById('toastContainer').classList.add('hidden');
     }
 
-    // --- DARK MODE ---
+    // --- KOYU MOD ---
     function toggleDarkMode() {
       state.darkMode = !state.darkMode;
       const root = document.getElementById('appRoot');
@@ -682,24 +676,23 @@
       const darkHeaderScreens = ['home', 'medoa', 'login'];
       const isDarkHeader = darkHeaderScreens.includes(state.currentScreen);
 
-      // Keep mobile browser/PWA safe-area & theme-color seamless with active screen header
       const topBgColor = isDarkHeader ? '#1E6B6B' : (state.darkMode ? '#0F1718' : '#FFFFFF');
       if (themeMeta) themeMeta.setAttribute('content', topBgColor);
       document.documentElement.style.backgroundColor = topBgColor;
-      if (window.innerWidth < 768) {
+      if (window.innerWidth <= 480) {
         document.body.style.backgroundColor = topBgColor;
       } else {
         document.body.style.backgroundColor = '';
       }
 
       if (isDarkHeader) {
-        sb.className = 'hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none bg-[#1E6B6B] text-white transition-colors duration-200';
+        sb.className = 'hidden min-[481px]:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none bg-[#1E6B6B] text-white transition-colors duration-200';
       } else {
-        sb.className = 'hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none bg-white dark:bg-[#0F1718] text-slate-900 dark:text-[#E8F1F1] transition-colors duration-200';
+        sb.className = 'hidden min-[481px]:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none bg-white dark:bg-[#0F1718] text-slate-900 dark:text-[#E8F1F1] transition-colors duration-200';
       }
     }
 
-    // --- NAVIGATION ---
+    // --- EKRAN GEÇİŞLERİ ---
     function navigate(screen) {
       state.currentScreen = screen;
       closeModal();
@@ -720,14 +713,14 @@
       mainTabs.forEach(tab => {
         const btn = document.getElementById(`nav-${tab}`);
         if (tab === state.currentScreen) {
-          btn.className = 'nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200 bg-[#EAECEF] dark:bg-[#213336] text-[#1B5E5F] dark:text-[#7CE0DC]';
+          btn.className = 'nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200 bg-[#EAECEF] dark:bg-[#213336] text-[#1E6B6B] dark:text-[#7CE0DC]';
         } else {
-          btn.className = 'nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200 text-[#111315] dark:text-slate-400 hover:bg-slate-100/60 dark:hover:bg-white/5';
+          btn.className = 'nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-200 text-[#111827] dark:text-slate-400 hover:bg-slate-100/60 dark:hover:bg-white/5';
         }
       });
     }
 
-    // --- MODAL HELPERS ---
+    // --- MODAL YARDIMCILARI ---
     function openModal(html) {
       document.getElementById('modalContent').innerHTML = html;
       document.getElementById('modalOverlay').classList.remove('hidden');
@@ -738,7 +731,7 @@
       document.getElementById('modalOverlay').classList.add('hidden');
     }
 
-    // --- HORIZONTAL DRAG & WHEEL SCROLL HELPER (Desktop + Mobile Swipe) ---
+    // --- YATAY SÜRÜKLEME & KAYDIRMA (SWIPE / DRAG) ---
     function initHorizontalScrolls() {
       const strips = document.querySelectorAll('[data-hscroll]');
       strips.forEach(el => {
@@ -775,7 +768,6 @@
           }
         });
 
-        // Prevent accidental button click right after dragging
         el.addEventListener('click', (e) => {
           if (moved) {
             e.preventDefault();
@@ -784,7 +776,6 @@
           }
         }, true);
 
-        // Mouse wheel vertical -> horizontal pan
         el.addEventListener('wheel', (e) => {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
             e.preventDefault();
@@ -800,7 +791,7 @@
     }
 
     // =========================================================================
-    // SCREEN RENDERERS
+    // EKRAN RENDER FONKSİYONLARI
     // =========================================================================
 
     function render() {
@@ -818,7 +809,7 @@
       initHorizontalScrolls();
     }
 
-    // --- A) ANASAYFA ---
+    // --- 1. ANASAYFA ---
     function renderHomeScreen() {
       const tierInfo = getCurrentTierInfo();
       const maxDays = state.txFilter === 'Son 7 Gün' ? 7 : (state.txFilter === 'Son 30 Gün' ? 30 : 999);
@@ -826,14 +817,14 @@
 
       return `
         <div class="min-h-full bg-[#1E6B6B] flex flex-col">
-          <!-- Corporate Header (Seamless Safe Area) -->
+          <!-- Üst Kurumsal Header -->
           <div class="pt-safe-header pb-5 px-6 flex justify-center">
             ${getImuLogoSVG('md')}
           </div>
 
-          <!-- Rounded Content Body -->
+          <!-- Beyaz Yuvarlatılmış İçerik Gövdesi -->
           <div class="flex-1 bg-white dark:bg-[#0F1718] rounded-t-[28px] px-5 pt-7 pb-32 theme-transition">
-            <!-- Balance Section (Exact İMÜKART hierarchy) -->
+            <!-- Bakiye Alanı -->
             <div class="text-center">
               <div class="text-[13.5px] font-medium text-[#6B7280] dark:text-slate-400 mb-1">Kalan Bakiyeniz</div>
               <div class="text-[44px] font-bold tracking-[-0.025em] text-[#1A1D1E] dark:text-[#E8F1F1] leading-none">
@@ -848,13 +839,13 @@
               <div class="w-16 h-[3.5px] bg-[#D6F0EF] dark:bg-[#2A6F70] rounded-full mx-auto mt-5 mb-5"></div>
             </div>
 
-            <!-- + Kredi Yükle Button (Directly under balance like original İMÜKART) -->
+            <!-- + Kredi Yükle Butonu -->
             <button onclick="navigate('topup')" class="w-full py-3.5 rounded-full bg-[#2F9493] hover:bg-[#267D7C] active:scale-[0.99] text-white font-semibold text-[15.5px] flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(47,148,147,0.22)] transition mb-4">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
               <span>Kredi Yükle</span>
             </button>
 
-            <!-- Compact Integrated MEDOA Summary Strip -->
+            <!-- Kompakt MEDOA Özet Şeridi -->
             <button onclick="navigate('medoa')" class="w-full mb-6 px-3.5 py-2.5 rounded-[18px] bg-[#F2FBF8] dark:bg-[#162829] border border-[#D8EFE8] dark:border-[#234143] flex items-center justify-between text-left hover:brightness-[0.98] transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-[#1E6B6B] text-white flex items-center justify-center shrink-0">
@@ -878,7 +869,7 @@
               </div>
             </button>
 
-            <!-- HESAP HAREKETLERİ Header + Interactive Filter -->
+            <!-- HESAP HAREKETLERİ Başlığı & Filtre -->
             <div class="flex items-center justify-between mb-3.5">
               <h3 class="text-[13px] font-semibold tracking-[0.04em] text-[#7B828A] dark:text-slate-400 uppercase">HESAP HAREKETLERİ</h3>
               <button onclick="cycleTxFilter()" class="px-3.5 py-1 rounded-full bg-[#EAECEF] dark:bg-[#1B2B2D] text-[12.5px] font-medium text-[#1D2022] dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#23373A] transition">
@@ -886,7 +877,7 @@
               </button>
             </div>
 
-            <!-- Transaction List (Original İMÜKART airy cards + no-wrap amount) -->
+            <!-- Kronolojik İşlem Listesi (En yeni en üstte, sağ etiket tek satır) -->
             <div class="space-y-3">
               ${filteredTx.length === 0 ? `
                 <div class="py-12 text-center">
@@ -900,7 +891,7 @@
                 <div class="p-4 rounded-[20px] bg-white dark:bg-[#162224] border border-[#F1F3F5] dark:border-[#233538] shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3 theme-transition">
                   <div class="flex items-center gap-3.5 min-w-0 flex-1">
                     <div class="w-11 h-11 rounded-[14px] ${tx.type === 'earn' ? 'bg-[#E9F7F5] dark:bg-[#193532] text-[#189A60]' : 'bg-[#ECFBF4] dark:bg-[#1B2F2D] text-[#20B27B]'} flex items-center justify-center shrink-0">
-                      ${tx.category === 'medoa' ? `
+                      ${tx.category === 'medoa' || tx.category === 'both' ? `
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M7 19H4.8a1.8 1.8 0 0 1-1.56-2.66L7.2 9.5M11 19h8.2a1.8 1.8 0 0 0 1.56-2.68l-1.5-2.62M9.34 5.81l1.1-1.89a1.8 1.8 0 0 1 3.1 0l3.94 6.84"/>
                         </svg>
@@ -911,11 +902,11 @@
                       `}
                     </div>
                     <div class="min-w-0 flex-1">
-                      <div class="text-[15px] font-bold text-[#1A1D1E] dark:text-[#E8F1F1] leading-snug truncate">${tx.title}</div>
-                      <div class="text-[13px] text-[#8B9197] font-medium mt-0.5">${tx.date}</div>
+                      <div class="text-[14.5px] font-bold text-[#1A1D1E] dark:text-[#E8F1F1] leading-snug truncate">${tx.title}</div>
+                      <div class="text-[12.5px] text-[#8B9197] font-medium mt-0.5">${tx.date}</div>
                     </div>
                   </div>
-                  <div class="text-[16px] font-bold whitespace-nowrap shrink-0 ${tx.type === 'earn' ? 'text-[#189A60]' : 'text-[#E54D42]'}">
+                  <div class="text-[15.5px] font-bold whitespace-nowrap shrink-0 ${tx.type === 'earn' ? 'text-[#189A60]' : 'text-[#E54D42]'}">
                     ${tx.amount}
                   </div>
                 </div>
@@ -933,7 +924,7 @@
       render();
     }
 
-    // --- B) KREDİ YÜKLE EKRANI ---
+    // --- 2. KREDİ YÜKLE EKRANI (Banka/Kredi Kartı + MEDOA 100 Puan = 1 Yemek Hakkı) ---
     function renderTopupScreen() {
       const maxMeals = Math.floor(state.medoaPoints / 100);
       const selectedMeals = maxMeals > 0 ? Math.min(Math.max(1, state.medoaMealCount), maxMeals) : 1;
@@ -941,7 +932,7 @@
 
       return `
         <div class="min-h-full bg-white dark:bg-[#0F1718] flex flex-col theme-transition">
-          <!-- Top Bar -->
+          <!-- Üst Geri Dönüş Çubuğu -->
           <div class="px-4 pt-safe-bar pb-3.5 border-b border-[#EBECEF] dark:border-[#233538] flex items-center gap-3 sticky top-0 bg-white/95 dark:bg-[#0F1718]/95 backdrop-blur-md z-20">
             <button onclick="navigate('home')" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#162224] border border-[#E2E6E8] dark:border-[#2A3F42] shadow-sm flex items-center gap-1 text-[13.5px] font-semibold text-slate-800 dark:text-[#E8F1F1] hover:bg-slate-50 transition">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -951,7 +942,6 @@
           </div>
 
           <div class="p-5 pb-12">
-            <!-- Icon & Title -->
             <div class="w-11 h-11 rounded-2xl bg-[#33B1AD] text-white flex items-center justify-center mb-3 shadow-sm">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="5" width="20" height="14" rx="2"/>
@@ -960,12 +950,12 @@
             </div>
             <h2 class="text-[22px] font-extrabold text-slate-900 dark:text-[#E8F1F1] mb-3.5">Kredi Yükle</h2>
 
-            <!-- Yükleme Yöntemi Seçici (Kart | MEDOA Puanı) -->
+            <!-- İki Sekmeli Geçiş: Banka / Kredi Kartı | MEDOA Puanı -->
             <div class="p-1 rounded-2xl bg-[#F2F5F6] dark:bg-[#162224] border border-[#E5ECEC] dark:border-[#233538] flex gap-1 mb-5">
-              <button type="button" onclick="state.topupMode='card'; render();" class="flex-1 py-2.5 px-2 rounded-xl text-[12.5px] font-bold transition ${state.topupMode === 'card' ? 'bg-white dark:bg-[#223538] text-[#1B6364] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500 dark:text-slate-400'}">
+              <button type="button" onclick="state.topupMode='card'; render();" class="flex-1 py-2.5 px-2 rounded-xl text-[12.5px] font-bold transition ${state.topupMode === 'card' ? 'bg-white dark:bg-[#223538] text-[#1E6B6B] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500 dark:text-slate-400'}">
                 Banka / Kredi Kartı
               </button>
-              <button type="button" onclick="state.topupMode='medoa'; render();" class="flex-1 py-2.5 px-2 rounded-xl text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition ${state.topupMode === 'medoa' ? 'bg-[#1B6364] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
+              <button type="button" onclick="state.topupMode='medoa'; render();" class="flex-1 py-2.5 px-2 rounded-xl text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition ${state.topupMode === 'medoa' ? 'bg-[#1E6B6B] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
                 <span>MEDOA Puanı</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${state.topupMode === 'medoa' ? 'bg-white/20 text-white' : 'bg-[#EEFBF5] dark:bg-[#1C3530] text-[#189A60]'}">${state.medoaPoints} P</span>
               </button>
@@ -977,10 +967,10 @@
                 <div class="p-4 rounded-2xl bg-[#EEFBF5] dark:bg-[#162829] border border-[#CBECE0] dark:border-[#234340]">
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-[12px] font-semibold text-[#145338] dark:text-[#95E4C6]">Kullanılabilir MEDOA Puanı</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-[#0F1718] text-[#1B6364] dark:text-[#7CE0DC] text-[10.5px] font-bold whitespace-nowrap">100 Puan = 1 Yemek Hakkı</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-[#0F1718] text-[#1E6B6B] dark:text-[#7CE0DC] text-[10.5px] font-bold whitespace-nowrap">100 Puan = 1 Yemek Hakkı</span>
                   </div>
                   <div class="text-[28px] font-extrabold text-[#143E3F] dark:text-[#E8F1F1] leading-tight">
-                    ${state.medoaPoints} <span class="text-[15px] font-bold text-[#33908D]">Puan</span>
+                    ${state.medoaPoints} <span class="text-[15px] font-bold text-[#2F9493]">Puan</span>
                   </div>
                   <div class="text-[12px] text-slate-600 dark:text-slate-400 mt-1">
                     İMÜKART'ta Tanımlı Yemek Hakkınız: <strong>${state.mealRights} Adet</strong>
@@ -997,26 +987,24 @@
                     <div class="text-[12px] text-amber-700/85 dark:text-amber-300/80 mt-1">
                       1 yemek hakkı yükleyebilmek için en az <strong>100 MEDOA Puanı</strong> gereklidir. (${100 - state.medoaPoints} puan daha kazanmalısınız.)
                     </div>
-                    <button type="button" onclick="navigate('medoa')" class="mt-3 px-4 py-2 rounded-xl bg-[#33908D] text-white text-[12.5px] font-bold">MEDOA'ya Git</button>
+                    <button type="button" onclick="navigate('medoa')" class="mt-3 px-4 py-2 rounded-xl bg-[#2F9493] text-white text-[12.5px] font-bold">MEDOA'ya Git</button>
                   </div>
                 ` : `
                   <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#E5ECEC] dark:border-[#233538] shadow-sm space-y-3.5">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] flex items-center justify-center text-[22px]">🍽️</div>
-                        <div>
-                          <div class="text-[14.5px] font-bold text-slate-800 dark:text-[#E8F1F1]">1 Yemek Hakkı</div>
-                          <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Kuzey Kampüs Yemekhanesi • 100 Puan</div>
-                        </div>
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] flex items-center justify-center text-[22px]">🍽️</div>
+                      <div>
+                        <div class="text-[14.5px] font-bold text-slate-800 dark:text-[#E8F1F1]">1 Yemek Hakkı</div>
+                        <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Kuzey Kampüs Yemekhanesi • 100 Puan</div>
                       </div>
                     </div>
 
                     <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#233538]">
                       <span class="text-[13px] font-semibold text-slate-700 dark:text-slate-300">Yüklenecek Yemek Adedi</span>
                       <div class="flex items-center gap-2.5">
-                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals - 1})" ${selectedMeals <= 1 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#F6F9F9] dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#33908D] transition">−</button>
-                        <span class="min-w-[28px] text-center text-[16px] font-extrabold text-[#1B6364] dark:text-[#7CE0DC]">${selectedMeals}</span>
-                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals + 1})" ${selectedMeals >= maxMeals ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#F6F9F9] dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#33908D] transition">+</button>
+                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals - 1})" ${selectedMeals <= 1 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#F6F9F9] dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#2F9493] transition">−</button>
+                        <span class="min-w-[28px] text-center text-[16px] font-extrabold text-[#1E6B6B] dark:text-[#7CE0DC]">${selectedMeals}</span>
+                        <button type="button" onclick="updateMedoaMealCount(${selectedMeals + 1})" ${selectedMeals >= maxMeals ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#F6F9F9] dark:bg-[#0F1718] border border-[#D4DFE2] dark:border-[#2B4043] text-slate-800 dark:text-[#E8F1F1] font-bold text-[18px] flex items-center justify-center disabled:opacity-35 hover:border-[#2F9493] transition">+</button>
                       </div>
                     </div>
                   </div>
@@ -1036,84 +1024,84 @@
                     </div>
                   </div>
 
-                  <button type="button" onclick="handleMedoaMealTopup(${selectedMeals})" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
+                  <button type="button" onclick="handleMedoaMealTopup(${selectedMeals})" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
                     <span>🍽️</span>
                     <span>${requiredPts} Puan ile ${selectedMeals} Yemek Hakkı Yükle</span>
                   </button>
                 `}
               </div>
             ` : `
-            <form onsubmit="handleCardTopup(event)" class="space-y-4">
-              <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yüklenecek Miktar</label>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₺</span>
-                  <select id="topupAmount" class="w-full pl-9 pr-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] font-medium text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]">
-                    <option value="50">50,00 TL</option>
-                    <option value="100" selected>100,00 TL</option>
-                    <option value="250">250,00 TL</option>
-                    <option value="500">500,00 TL</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kart Sahibi Adı</label>
-                <div class="relative">
-                  <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  <input type="text" required value="ERŞAN KARAKAYA" placeholder="Kart üzerindeki isim" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kart Numarası</label>
-                <input type="text" required value="4543 6012 8841 2026" placeholder="0000 0000 0000 0000" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] tracking-wider text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2.5">
+              <form onsubmit="handleCardTopup(event)" class="space-y-4">
                 <div>
-                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ay</label>
-                  <input type="text" required value="08" placeholder="MM" maxlength="2" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
-                </div>
-                <div>
-                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yıl</label>
-                  <input type="text" required value="2029" placeholder="YYYY" maxlength="4" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
-                </div>
-                <div>
-                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">CVV</label>
+                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yüklenecek Miktar</label>
                   <div class="relative">
-                    <input id="cvvInput" type="password" required value="412" placeholder="000" maxlength="3" class="w-full pl-3 pr-8 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
-                    <button type="button" onclick="toggleInputVisibility('cvvInput')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₺</span>
+                    <select id="topupAmount" class="w-full pl-9 pr-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] font-medium text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]">
+                      <option value="50">50,00 TL</option>
+                      <option value="100" selected>100,00 TL</option>
+                      <option value="250">250,00 TL</option>
+                      <option value="500">500,00 TL</option>
+                    </select>
                   </div>
                 </div>
-              </div>
 
-              <!-- Ödeme ve İade Politikası Card -->
-              <div onclick="openTermsSheet()" class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-[#E1F5FE] dark:bg-[#1A3540] text-[#0288D1] flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                <div>
+                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kart Sahibi Adı</label>
+                  <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <input type="text" required value="ERŞAN KARAKAYA" placeholder="Kart üzerindeki isim" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kart Numarası</label>
+                  <input type="text" required value="4543 6012 8841 2026" placeholder="0000 0000 0000 0000" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] tracking-wider text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ay</label>
+                    <input type="text" required value="08" placeholder="MM" maxlength="2" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
                   </div>
                   <div>
-                    <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Ödeme ve İade Politikası</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Güvenliğiniz için lütfen ödeme öncesi sözleşmeyi inceleyin.</div>
+                    <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yıl</label>
+                    <input type="text" required value="2029" placeholder="YYYY" maxlength="4" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
+                  </div>
+                  <div>
+                    <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">CVV</label>
+                    <div class="relative">
+                      <input id="cvvInput" type="password" required value="412" placeholder="000" maxlength="3" class="w-full pl-3 pr-8 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
+                      <button type="button" onclick="toggleInputVisibility('cvvInput')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6" stroke-linecap="round"/></svg>
-              </div>
 
-              <label class="flex items-center gap-2.5 text-[12.5px] text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
-                <input type="checkbox" required checked class="w-4 h-4 rounded accent-[#33908D]"/>
-                <span><span class="text-[#33908D] underline font-medium">Sözleşme ve koşulları</span> okudum ve kabul ediyorum</span>
-              </label>
+                <!-- Ödeme ve İade Politikası -->
+                <div onclick="openTermsSheet()" class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] flex items-center justify-between cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#E1F5FE] dark:bg-[#1A3540] text-[#0288D1] flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Ödeme ve İade Politikası</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Güvenliğiniz için lütfen ödeme öncesi sözleşmeyi inceleyin.</div>
+                    </div>
+                  </div>
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6" stroke-linecap="round"/></svg>
+                </div>
 
-              <button type="submit" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-                <span>Ödeme Yap</span>
-              </button>
-            </form>
+                <label class="flex items-center gap-2.5 text-[12.5px] text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+                  <input type="checkbox" required checked class="w-4 h-4 rounded accent-[#2F9493]"/>
+                  <span><span class="text-[#2F9493] underline font-medium">Sözleşme ve koşulları</span> okudum ve kabul ediyorum</span>
+                </label>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                  <span>Ödeme Yap</span>
+                </button>
+              </form>
             `}
           </div>
         </div>
@@ -1159,17 +1147,15 @@
       showToast(`${formatTL(amount)} bakiye başarıyla yüklendi.`);
     }
 
-    // --- C) MEDOA SEKMESİ ---
+    // --- 3. MEDOA SEKMESİ ---
     function renderMedoaScreen() {
       const tier = getCurrentTierInfo();
-      const batteryUnits = Math.floor(state.waste.batteryGrams / 50);
       const medoaTxs = getSortedTransactions(t => t.category === 'medoa' || t.category === 'both').slice(0, 8);
-      // Circular progress math (r=22 -> circumference = 138.2)
       const dashOffset = 138.2 - (138.2 * tier.progress) / 100;
 
       return `
         <div class="min-h-full bg-[#1E6B6B] flex flex-col">
-          <!-- Corporate Header -->
+          <!-- Kurumsal Header -->
           <div class="pt-safe-header pb-5 px-6 flex flex-col items-center">
             ${getImuLogoSVG('sm')}
             <div class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[#E9F7F5] text-[11px] font-semibold tracking-wide">
@@ -1177,65 +1163,65 @@
             </div>
           </div>
 
-          <!-- Rounded Content Body -->
+          <!-- İçerik Alanı -->
           <div class="flex-1 bg-[#F7F9F9] dark:bg-[#0F1718] rounded-t-[28px] px-4 pt-5 pb-32 space-y-4 theme-transition">
 
-            <!-- 1. MEDOA Puan & Hızlı İşlem Kartı -->
+            <!-- 1. Toplam MEDOA Puan Kartı -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
               <div class="flex items-start justify-between">
                 <div>
                   <div class="text-[12px] font-semibold text-slate-500 dark:text-slate-400">Toplam MEDOA Puanınız</div>
                   <div class="text-[32px] font-extrabold text-[#1E2324] dark:text-[#E8F1F1] leading-tight mt-0.5">
-                    ${state.medoaPoints} <span class="text-[18px] font-bold text-[#33908D]">Puan</span>
+                    ${state.medoaPoints} <span class="text-[18px] font-bold text-[#2F9493]">Puan</span>
                   </div>
-                  <div class="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">${tier.current.name} • Aktif Çarpan: <strong class="text-[#189A60]">${tier.current.label}</strong></div>
+                  <div class="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Kademe ${tier.current.level} • ${tier.current.name}: <strong class="text-[#189A60]">${tier.current.label}</strong></div>
                 </div>
-                <button onclick="openActiveCouponsModal()" class="px-2.5 py-1.5 rounded-full bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1B6364] dark:text-[#7CE0DC] text-[11px] font-bold hover:brightness-95 transition shrink-0">
+                <button onclick="openActiveCouponsModal()" class="px-2.5 py-1.5 rounded-full bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] text-[11px] font-bold hover:brightness-95 transition shrink-0">
                   Aktif Kodlarım (${state.activeCoupons.length})
                 </button>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 mt-4">
-                <button onclick="openDoaSimulator('qr')" class="py-3 px-2.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 shadow-sm transition">
+                <button onclick="openDoaSimulator('qr')" class="py-3 px-2.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 shadow-sm transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
                   <span>QR / NFC Okut</span>
                 </button>
-                <button onclick="openSpendPointsModal()" class="py-3 px-2.5 rounded-xl bg-[#E9F7F5] dark:bg-[#1C3335] hover:bg-[#d7f0ec] text-[#1B6364] dark:text-[#7CE0DC] font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition">
+                <button onclick="openSpendPointsModal()" class="py-3 px-2.5 rounded-xl bg-[#E9F7F5] dark:bg-[#1C3335] hover:bg-[#d7f0ec] text-[#1E6B6B] dark:text-[#7CE0DC] font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/></svg>
                   <span>Puan Harca & Kod Al</span>
                 </button>
               </div>
             </div>
 
-            <!-- 2. Aylık Dinamik Kademe & Çarpan Takibi -->
+            <!-- 2. Aylık 5 Kademeli Dinamik Çarpan Kartı -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex-1">
-                  <div class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Aktif Aylık Kademe</div>
-                  <div class="text-[15.5px] font-bold text-[#1B6364] dark:text-[#7CE0DC] mt-0.5">${tier.current.name} (${tier.current.label})</div>
+                  <div class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Aktif Aylık Kademe (Kademe ${tier.current.level}/5)</div>
+                  <div class="text-[15.5px] font-bold text-[#1E6B6B] dark:text-[#7CE0DC] mt-0.5">${tier.current.name} (${tier.current.label})</div>
                   <div class="text-[12px] text-slate-600 dark:text-slate-300 mt-1">
-                    Bu ay: <strong>${tier.total} birim</strong>
-                    ${tier.next ? ` • <span class="text-[#33908D] font-semibold">${tier.next.name} için ${tier.remaining} birim kaldı</span>` : ` • <span class="text-[#189A60] font-semibold">Maksimum kademedesiniz!</span>`}
+                    Bu ay: <strong>${tier.total} atık birimi</strong>
+                    ${tier.next ? ` • <span class="text-[#2F9493] font-semibold">${tier.next.name} (${tier.next.min}) için ${tier.remaining} birim kaldı</span>` : ` • <span class="text-[#189A60] font-semibold">Maksimum kademedesiniz!</span>`}
                   </div>
                 </div>
-                <!-- Circular Progress -->
+                <!-- Dairesel İlerleme -->
                 <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
                   <svg class="w-14 h-14 -rotate-90" viewBox="0 0 52 52">
                     <circle cx="26" cy="26" r="22" stroke="currentColor" stroke-width="5" fill="none" class="text-slate-100 dark:text-[#233538]"/>
-                    <circle cx="26" cy="26" r="22" stroke="#33908D" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="${dashOffset}" class="transition-all duration-500"/>
+                    <circle cx="26" cy="26" r="22" stroke="#2F9493" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="${dashOffset}" class="transition-all duration-500"/>
                   </svg>
-                  <span class="absolute text-[11px] font-extrabold text-[#1B6364] dark:text-[#7CE0DC]">%${tier.progress}</span>
+                  <span class="absolute text-[11px] font-extrabold text-[#1E6B6B] dark:text-[#7CE0DC]">%${tier.progress}</span>
                 </div>
               </div>
 
-              <!-- Linear Progress Bar -->
+              <!-- İlerleme Çubuğu -->
               <div class="w-full h-2 bg-slate-100 dark:bg-[#233538] rounded-full overflow-hidden mt-3">
-                <div class="h-full bg-[#33908D] rounded-full transition-all duration-500" style="width: ${tier.progress}%"></div>
+                <div class="h-full bg-[#2F9493] rounded-full transition-all duration-500" style="width: ${tier.progress}%"></div>
               </div>
 
               <div class="flex items-center justify-between mt-2.5">
-                <span class="text-[11px] text-slate-400">Düzenli katılım, sonraki ayın puan çarpanını yükseltir.</span>
-                <button onclick="state.showAllTiers = !state.showAllTiers; render();" class="text-[11.5px] font-bold text-[#33908D] shrink-0 ml-2">
+                <span class="text-[11px] text-slate-400">Bu ay ulaşılan kademe, sonraki ayın çarpanını belirler.</span>
+                <button onclick="state.showAllTiers = !state.showAllTiers; render();" class="text-[11.5px] font-bold text-[#2F9493] shrink-0 ml-2">
                   ${state.showAllTiers ? 'Gizle' : 'Tüm Kademeler'}
                 </button>
               </div>
@@ -1243,8 +1229,8 @@
               ${state.showAllTiers ? `
                 <div class="mt-3 pt-3 border-t border-slate-100 dark:border-[#233538] space-y-1.5">
                   ${TIERS.map((t, i) => `
-                    <div class="flex items-center justify-between text-[12px] px-2.5 py-1.5 rounded-lg ${i === tier.currentIdx ? 'bg-[#E9F7F5] dark:bg-[#1E3738] font-bold text-[#1B6364] dark:text-[#7CE0DC]' : 'text-slate-600 dark:text-slate-400'}">
-                      <span>${t.name} <span class="opacity-70">(${t.max === Infinity ? '200+' : `${t.min}–${t.max}`} birim)</span></span>
+                    <div class="flex items-center justify-between text-[12px] px-2.5 py-1.5 rounded-lg ${i === tier.currentIdx ? 'bg-[#E9F7F5] dark:bg-[#1E3738] font-bold text-[#1E6B6B] dark:text-[#7CE0DC]' : 'text-slate-600 dark:text-slate-400'}">
+                      <span>Kademe ${t.level} • ${t.name} <span class="opacity-70">(${t.max === Infinity ? '200+' : `${t.min}–${t.max}`})</span></span>
                       <span class="font-bold">${t.label}</span>
                     </div>
                   `).join('')}
@@ -1252,42 +1238,45 @@
               ` : ''}
             </div>
 
-            <!-- 3. Bu Ay Teslim Edilen Atıklar (5'li Kart Izgarası) -->
+            <!-- 3. Bu Ay Teslim Edilen Atıklar (Altta gri açıklama YOK; sağ üstte "Puan Tablosu >" mini sayfası butonu) -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
-              <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1] mb-3">Bu Ay Teslim Edilen Atıklar</div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Bu Ay Teslim Edilen Atıklar</div>
+                <button onclick="openPointsRulesModal()" class="px-2.5 py-1 rounded-full bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] text-[11px] font-bold flex items-center gap-0.5 hover:brightness-95 transition">
+                  <span>Puan Tablosu</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
               <div class="grid grid-cols-5 gap-1.5 text-center">
-                <div class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D]">
+                <div onclick="openPointsRulesModal()" class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D] cursor-pointer hover:brightness-95 transition">
                   <div class="text-[16px] mb-0.5">🧴</div>
                   <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Plastik</div>
                   <div class="text-[12px] font-extrabold text-slate-800 dark:text-[#E8F1F1] mt-0.5">${state.waste.plastic}</div>
                 </div>
-                <div class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D]">
+                <div onclick="openPointsRulesModal()" class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D] cursor-pointer hover:brightness-95 transition">
                   <div class="text-[16px] mb-0.5">🍾</div>
                   <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Cam</div>
                   <div class="text-[12px] font-extrabold text-slate-800 dark:text-[#E8F1F1] mt-0.5">${state.waste.glass}</div>
                 </div>
-                <div class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D]">
+                <div onclick="openPointsRulesModal()" class="p-2 rounded-xl bg-[#F4F9F9] dark:bg-[#1B2B2D] cursor-pointer hover:brightness-95 transition">
                   <div class="text-[16px] mb-0.5">🥫</div>
                   <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Metal</div>
                   <div class="text-[12px] font-extrabold text-slate-800 dark:text-[#E8F1F1] mt-0.5">${state.waste.aluminum}</div>
                 </div>
-                <div class="p-2 rounded-xl bg-[#FFF8EB] dark:bg-[#2B261A]">
+                <div onclick="openPointsRulesModal()" class="p-2 rounded-xl bg-[#FFF8EB] dark:bg-[#2B261A] cursor-pointer hover:brightness-95 transition">
                   <div class="text-[16px] mb-0.5">🔋</div>
                   <div class="text-[10px] font-semibold text-amber-700 dark:text-amber-400">Pil</div>
                   <div class="text-[11.5px] font-extrabold text-slate-800 dark:text-[#E8F1F1] mt-0.5">${state.waste.batteryGrams}g</div>
                 </div>
-                <div class="p-2 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27]">
+                <div onclick="openPointsRulesModal()" class="p-2 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] cursor-pointer hover:brightness-95 transition">
                   <div class="text-[16px] mb-0.5">☕</div>
                   <div class="text-[10px] font-semibold text-[#189A60]">Bardak</div>
                   <div class="text-[12px] font-extrabold text-slate-800 dark:text-[#E8F1F1] mt-0.5">${state.waste.cups}</div>
                 </div>
               </div>
-              <div class="text-[10.5px] text-slate-400 mt-2.5 text-center">
-                Atık pil: Her 50g = 1 birim (${batteryUnits} birim) • Kampüs bardakları: Su bazlı (aqueous) & rPET
-              </div>
             </div>
 
-            <!-- 4. Sticker'sız Dijital Fiş Onayı & Kampüs Bardağı İade Hakları -->
+            <!-- 4. Sticker'sız Dijital Fiş Onayı -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
               <div class="flex items-center justify-between mb-2">
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Sticker'sız Dijital Fiş Onayı</div>
@@ -1298,13 +1287,13 @@
               <p class="text-[11.5px] text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
                 Ek etiket/yapışkan atığı olmadan Coffy, Mom Cafe veya Zeytin Cafe fişinizi taratın ya da İMÜKART ile ödeyin; bardak iade hakkınız otomatik tanımlansın.
               </p>
-              <button onclick="openReceiptScanner()" class="w-full py-2.5 rounded-xl bg-[#1B6364] hover:bg-[#154f50] text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition">
+              <button onclick="openReceiptScanner()" class="w-full py-2.5 rounded-xl bg-[#1E6B6B] hover:bg-[#175555] text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
                 <span>Kafe Fişi Tara (Dijital Onay)</span>
               </button>
             </div>
 
-            <!-- 5. Kuzey Kampüs DOA Makineleri -->
+            <!-- 5. Kuzey Kampüs Akıllı DOA Makineleri -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
               <div class="flex items-center justify-between mb-3">
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Kuzey Kampüs DOA Makineleri</div>
@@ -1312,7 +1301,7 @@
               </div>
               <div class="space-y-2.5">
                 ${state.machines.map(m => `
-                  <button onclick="openMachineDetail('${m.id}')" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E9EFEF] dark:border-[#263C3F] flex items-center justify-between text-left hover:border-[#33908D] transition">
+                  <button onclick="openMachineDetail('${m.id}')" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E9EFEF] dark:border-[#263C3F] flex items-center justify-between text-left hover:border-[#2F9493] transition">
                     <div>
                       <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">${m.name}</div>
                       <div class="flex items-center gap-2 mt-1">
@@ -1328,7 +1317,7 @@
               </div>
             </div>
 
-            <!-- 6. Puan Harcama Noktaları & Son MEDOA İşlemleri -->
+            <!-- 6. Anlaşmalı Harcama Noktaları & Son MEDOA İşlemleri -->
             <div class="p-4 rounded-2xl bg-white dark:bg-[#162224] border border-[#EBECEF] dark:border-[#233538] shadow-sm theme-transition">
               <div class="flex items-center justify-between mb-2.5">
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Anlaşmalı Harcama Noktaları</div>
@@ -1337,10 +1326,10 @@
               <div class="relative flex items-center gap-1 mb-4">
                 <div id="medoaVenuesStrip" data-hscroll class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1">
                   ${['Yemekhane', 'Coffy', 'Mom Cafe', 'Zeytin Cafe', 'İMÜ Store'].map(p => `
-                    <button onclick="openSpendPointsModal('${p}')" class="px-3.5 py-1.5 rounded-full bg-[#E9F7F5] dark:bg-[#1C3335] text-[#1B6364] dark:text-[#7CE0DC] text-[11.5px] font-semibold whitespace-nowrap shrink-0 hover:brightness-95 transition">${p}</button>
+                    <button onclick="openSpendPointsModal('${p}')" class="px-3.5 py-1.5 rounded-full bg-[#E9F7F5] dark:bg-[#1C3335] text-[#1E6B6B] dark:text-[#7CE0DC] text-[11.5px] font-semibold whitespace-nowrap shrink-0 hover:brightness-95 transition">${p}</button>
                   `).join('')}
                 </div>
-                <button type="button" onclick="scrollStripBy('medoaVenuesStrip', 110)" aria-label="Sağa kaydır" class="w-7 h-7 rounded-full bg-[#F2F6F6] dark:bg-[#1E3133] text-[#1B6364] dark:text-[#7CE0DC] flex items-center justify-center shrink-0 hover:bg-[#e1eeee] transition">
+                <button type="button" onclick="scrollStripBy('medoaVenuesStrip', 110)" aria-label="Sağa kaydır" class="w-7 h-7 rounded-full bg-[#F2F6F6] dark:bg-[#1E3133] text-[#1E6B6B] dark:text-[#7CE0DC] flex items-center justify-center shrink-0 hover:bg-[#e1eeee] transition">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
               </div>
@@ -1364,11 +1353,10 @@
       `;
     }
 
-    // --- D) MENÜ SEKMESİ (GÜNÜN MENÜSÜ - HER ZAMAN BOŞ) ---
+    // --- 4. MENÜ SEKMESİ (GÜNÜN MENÜSÜ - HER ZAMAN BOŞ) ---
     function renderMenuScreen() {
       return `
         <div class="min-h-full bg-white dark:bg-[#0F1718] flex flex-col pb-32 theme-transition">
-          <!-- Header -->
           <div class="pt-safe-header pb-4 px-5 border-b border-[#EBECEF] dark:border-[#233538] text-center">
             <div class="flex justify-center text-slate-800 dark:text-[#E8F1F1] mb-1.5">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1379,7 +1367,6 @@
             <div class="w-12 h-[3.5px] bg-[#33B1AD] rounded-full mx-auto mt-2.5"></div>
           </div>
 
-          <!-- Official Empty State (Always Shown) -->
           <div class="flex-1 flex flex-col items-center justify-center px-8 py-24 text-center">
             <div class="w-20 h-20 rounded-full bg-[#F3F4F6] dark:bg-[#162224] flex items-center justify-center mb-5 text-slate-900 dark:text-slate-300">
               <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1395,20 +1382,18 @@
       `;
     }
 
-    // --- E) PROFİL SEKMESİ ---
+    // --- 5. PROFİL SEKMESİ ---
     function renderProfileScreen() {
       return `
         <div class="min-h-full bg-[#FAFAFB] dark:bg-[#0F1718] px-4 pt-safe-header pb-32 theme-transition">
-          <!-- User Info Header -->
           <div class="text-center mb-6">
             <h1 class="text-[17px] font-bold text-[#1E2324] dark:text-[#E8F1F1]">${state.user.name}</h1>
             <div class="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">${state.user.email}</div>
           </div>
 
-          <!-- Single Rounded Settings Card (Exact İMÜKART layout) -->
           <div class="bg-white dark:bg-[#162224] rounded-[22px] border border-[#EBECEF] dark:border-[#233538] divide-y divide-[#F0F2F4] dark:divide-[#233538] shadow-sm overflow-hidden theme-transition">
 
-            <!-- 1. Şifreyi Değiştir -->
+            <!-- Şifreyi Değiştir -->
             <button onclick="navigate('password')" class="w-full p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5 transition text-left">
               <div class="flex items-center gap-3.5">
                 <div class="w-8 h-8 flex items-center justify-center text-[#8B5CF6]">
@@ -1422,7 +1407,7 @@
               <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6" stroke-linecap="round"/></svg>
             </button>
 
-            <!-- 2. Kullanıcı Sözleşmesi -->
+            <!-- Kullanıcı Sözleşmesi -->
             <button onclick="openTermsSheet()" class="w-full p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5 transition text-left">
               <div class="flex items-center gap-3.5">
                 <div class="w-8 h-8 flex items-center justify-center text-[#16A34A]">
@@ -1439,7 +1424,7 @@
               </div>
             </button>
 
-            <!-- 3. Koyu Mod Toggle -->
+            <!-- Koyu Mod -->
             <div class="w-full p-4 flex items-center justify-between">
               <div class="flex items-center gap-3.5">
                 <div class="w-8 h-8 flex items-center justify-center text-[#3B82F6]">
@@ -1450,12 +1435,12 @@
                   <div class="text-[12px] text-slate-400">Koyu modu aç/kapat</div>
                 </div>
               </div>
-              <button onclick="toggleDarkMode()" role="switch" aria-checked="${state.darkMode}" class="w-12 h-7 rounded-full p-1 transition-colors duration-200 ${state.darkMode ? 'bg-[#33908D]' : 'bg-slate-300 dark:bg-slate-600'}">
+              <button onclick="toggleDarkMode()" role="switch" aria-checked="${state.darkMode}" class="w-12 h-7 rounded-full p-1 transition-colors duration-200 ${state.darkMode ? 'bg-[#2F9493]' : 'bg-slate-300 dark:bg-slate-600'}">
                 <div class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-200 ${state.darkMode ? 'translate-x-5' : 'translate-x-0'}"></div>
               </button>
             </div>
 
-            <!-- 4. Çıkış Yap -->
+            <!-- Çıkış Yap -->
             <button onclick="navigate('login')" class="w-full p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5 transition text-left">
               <div class="flex items-center gap-3.5">
                 <div class="w-8 h-8 flex items-center justify-center text-[#EC4899]">
@@ -1476,7 +1461,7 @@
       `;
     }
 
-    // --- F) ŞİFRE DEĞİŞTİR EKRANI ---
+    // --- 6. ŞİFRE DEĞİŞTİR EKRANI ---
     function renderPasswordScreen() {
       return `
         <div class="min-h-full bg-white dark:bg-[#0F1718] flex flex-col theme-transition">
@@ -1497,7 +1482,7 @@
             <div>
               <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Mevcut Şifre</label>
               <div class="relative">
-                <input id="pw1" type="password" required placeholder="Mevcut şifrenizi giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
+                <input id="pw1" type="password" required placeholder="Mevcut şifrenizi giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
                 <button type="button" onclick="toggleInputVisibility('pw1')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
@@ -1507,7 +1492,7 @@
             <div>
               <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yeni Şifre</label>
               <div class="relative">
-                <input id="pw2" type="password" required minlength="6" placeholder="Yeni şifrenizi giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
+                <input id="pw2" type="password" required minlength="6" placeholder="Yeni şifrenizi giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
                 <button type="button" onclick="toggleInputVisibility('pw2')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
@@ -1518,14 +1503,14 @@
             <div>
               <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yeni Şifre Tekrar</label>
               <div class="relative">
-                <input id="pw3" type="password" required minlength="6" placeholder="Yeni şifrenizi tekrar giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
+                <input id="pw3" type="password" required minlength="6" placeholder="Yeni şifrenizi tekrar giriniz" class="w-full pl-4 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
                 <button type="button" onclick="toggleInputVisibility('pw3')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition mt-2">
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition mt-2">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Şifreyi Değiştir</span>
             </button>
@@ -1540,7 +1525,7 @@
       showToast('Şifreniz başarıyla güncellendi.');
     }
 
-    // --- G) GİRİŞ YAP EKRANI ---
+    // --- 7. GİRİŞ YAP EKRANI ---
     function renderLoginScreen() {
       return `
         <div class="min-h-full bg-[#1E6B6B] flex flex-col">
@@ -1550,7 +1535,7 @@
 
           <div class="flex-1 bg-white dark:bg-[#0F1718] rounded-t-[28px] px-5 pt-7 pb-8 flex flex-col justify-between theme-transition">
             <form onsubmit="handleLogin(event)" class="space-y-4">
-              <div class="w-11 h-11 rounded-2xl bg-[#BFF6F2] dark:bg-[#193B3D] text-[#1B6364] dark:text-[#7CE0DC] flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-[#BFF6F2] dark:bg-[#193B3D] text-[#1E6B6B] dark:text-[#7CE0DC] flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
               <div>
@@ -1560,7 +1545,7 @@
 
               <div>
                 <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">E-posta Adresi</label>
-                <div class="flex rounded-xl border border-[#D8DFE2] dark:border-[#2B4043] bg-white dark:bg-[#162224] overflow-hidden focus-within:border-[#33908D]">
+                <div class="flex rounded-xl border border-[#D8DFE2] dark:border-[#2B4043] bg-white dark:bg-[#162224] overflow-hidden focus-within:border-[#2F9493]">
                   <div class="flex-1 flex items-center pl-3">
                     <svg class="w-4 h-4 text-slate-400 shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     <input id="loginUser" type="text" required value="${state.user.studentId}" placeholder="Kullanıcı adı" class="w-full py-3 bg-transparent text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none"/>
@@ -1576,21 +1561,21 @@
                 <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Şifre</label>
                 <div class="relative">
                   <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <input id="loginPw" type="password" required value="Medoa2026" placeholder="Şifrenizi giriniz" class="w-full pl-10 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#33908D]"/>
+                  <input id="loginPw" type="password" required value="Medoa2026" placeholder="Şifrenizi giriniz" class="w-full pl-10 pr-10 py-3 rounded-xl bg-white dark:bg-[#162224] border border-[#D8DFE2] dark:border-[#2B4043] text-[14px] text-slate-800 dark:text-[#E8F1F1] focus:outline-none focus:border-[#2F9493]"/>
                   <button type="button" onclick="toggleInputVisibility('loginPw')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
                 </div>
               </div>
 
-              <button type="submit" class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-sm transition">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Giriş Yap</span>
               </button>
             </form>
 
             <div class="pt-6 border-t border-slate-100 dark:border-[#233538] text-center">
-              <div class="inline-flex flex-col items-center text-[#1B6364] dark:text-[#7CE0DC]">
+              <div class="inline-flex flex-col items-center text-[#1E6B6B] dark:text-[#7CE0DC]">
                 <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
                 <span class="text-[12px] font-bold">Giriş Yap</span>
               </div>
@@ -1616,16 +1601,85 @@
     }
 
     // =========================================================================
-    // INTERACTIVE MODALS (DOA SIMULATOR, RECEIPT SCANNER, SPEND POINTS, TERMS)
+    // INTERAKTİF MİNİ SAYFALAR & MODALLAR
     // =========================================================================
 
-    // --- 1. DOA MAKİNESİ SİMÜLATÖRÜ & QR MODAL (OTOMATİK MAKİNE ALGILAMA) ---
+    // --- 0. PUAN TABLOSU & KADEME SİSTEMİ MİNİ SAYFASI ---
+    function openPointsRulesModal() {
+      const tier = getCurrentTierInfo();
+      const html = `
+        <div class="p-5 pb-8">
+          <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-4"></div>
+          <div class="flex items-center justify-between mb-3.5">
+            <div>
+              <h3 class="text-[17px] font-extrabold text-slate-900 dark:text-[#E8F1F1]">Puan Tablosu & Kademe Sistemi</h3>
+              <p class="text-[12px] text-slate-500 dark:text-slate-400">Atık baz puanları ve aylık çarpan kuralları</p>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 dark:bg-[#223538] text-slate-500 dark:text-slate-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <!-- Atık Baz Puanları -->
+          <div class="text-[11.5px] font-bold text-slate-400 uppercase tracking-wider mb-2">Atık Türü Baz Puan Karşılıkları</div>
+          <div class="space-y-2 mb-5">
+            ${[
+              { icon: '☕', name: 'Karton / Kampüs Bardağı', desc: 'Su bazlı (aqueous) & rPET bardaklar', unit: '1 Adet = 1 Puan' },
+              { icon: '🧴', name: 'Plastik Ambalaj', desc: 'PET su ve meşrubat şişeleri', unit: '1 Adet = 1 Puan' },
+              { icon: '🥫', name: 'Alüminyum / Metal Atık', desc: 'İçecek kutuları (preslemeli)', unit: '1 Adet = 1 Puan' },
+              { icon: '🍾', name: 'Cam Ambalaj', desc: 'Cam içecek şişeleri (kırıcı hazne)', unit: '1 Adet = 2 Puan' },
+              { icon: '🔋', name: 'Atık Pil', desc: 'Hassas tartım sensörlü güvenlik haznesi', unit: '20 Gram = 1 Puan' }
+            ].map(item => `
+              <div class="p-3 rounded-2xl bg-[#F8FAFA] dark:bg-[#0F1718] border border-[#E4EEEE] dark:border-[#243B3D] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-[20px] shrink-0">${item.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1] truncate">${item.name}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${item.desc}</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] text-[11.5px] font-extrabold whitespace-nowrap shrink-0">
+                  ${item.unit}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Aylık 5 Kademeli Çarpan Tablosu -->
+          <div class="text-[11.5px] font-bold text-slate-400 uppercase tracking-wider mb-2">Aylık 5 Kademeli Çarpan Sistemi</div>
+          <div class="p-3 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] border border-[#C6ECE0] dark:border-[#23493E] text-[11.5px] text-[#145338] dark:text-[#95E4C6] leading-relaxed mb-3">
+            💡 <strong>Çarpan Mantığı:</strong> Bir ayda <strong>50 atık birimine</strong> ulaştığınızda sonraki ay çarpanınız <strong>1,25x</strong> olur ve her <strong>4 baz puanda +1 bonus puan</strong> kazanırsınız.
+          </div>
+
+          <div class="space-y-1.5 mb-5">
+            ${TIERS.map((t, i) => `
+              <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${i === tier.currentIdx ? 'bg-[#E9F7F5] dark:bg-[#1E3738] border-[#2F9493] text-[#1E6B6B] dark:text-[#7CE0DC]' : 'bg-white dark:bg-[#0F1718] border-[#EBECEF] dark:border-[#233538] text-slate-700 dark:text-slate-300'}">
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-bold">
+                    Kademe ${t.level}: ${t.name} <span class="font-semibold opacity-75">(${t.max === Infinity ? '200+ atık' : `${t.min}–${t.max} atık`})</span>
+                  </div>
+                  <div class="text-[10.5px] opacity-80">${t.rule}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#1E6B6B] text-white text-[12px] font-extrabold shrink-0">${t.label}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <button onclick="closeModal()" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">
+            Anladım
+          </button>
+        </div>
+      `;
+      openModal(html);
+    }
+
+    // --- 1. AKILLI DOA MAKİNESİ SİMÜLATÖRÜ (OTOMATİK MAKİNE ALGILAMA) ---
     let doaState = {
       tab: 'qr', // 'qr' | 'return'
       detecting: false,
       detectedMachine: null,
       wasteType: 'plastic', // 'plastic', 'aluminum', 'glass', 'battery', 'cup'
-      batteryGrams: 50,
+      batteryGrams: 20,
       processing: false
     };
 
@@ -1654,10 +1708,16 @@
       }, 650);
     }
 
+    function getSelectedWasteBasePoints() {
+      if (doaState.wasteType === 'glass') return 2;
+      if (doaState.wasteType === 'battery') return Math.floor(doaState.batteryGrams / 20);
+      return 1; // plastic, aluminum, cup -> 1 baz puan
+    }
+
     function renderDoaModal() {
       const tier = getCurrentTierInfo();
-      const units = doaState.wasteType === 'battery' ? Math.floor(doaState.batteryGrams / 50) : 1;
-      const earnedPoints = Math.round(units * 10 * tier.current.multiplier);
+      const basePts = getSelectedWasteBasePoints();
+      const calc = calculateEarnedWithMultiplier(basePts, tier.current.multiplier, true);
 
       const html = `
         <div class="p-5 pb-8">
@@ -1672,12 +1732,12 @@
             </button>
           </div>
 
-          <!-- 2 Tabs -->
+          <!-- 2 Sekme -->
           <div class="p-1 rounded-2xl bg-[#F2F5F6] dark:bg-[#0F1718] flex gap-1 mb-5">
-            <button onclick="doaState.tab='qr'; renderDoaModal();" class="flex-1 py-2 rounded-xl text-[12.5px] font-bold transition ${doaState.tab === 'qr' ? 'bg-white dark:bg-[#223538] text-[#1B6364] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500'}">
+            <button onclick="doaState.tab='qr'; renderDoaModal();" class="flex-1 py-2 rounded-xl text-[12.5px] font-bold transition ${doaState.tab === 'qr' ? 'bg-white dark:bg-[#223538] text-[#1E6B6B] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500'}">
               Kişisel QR Kodum
             </button>
-            <button onclick="if(!doaState.detectedMachine){startAutoMachineDetection();}else{doaState.tab='return'; renderDoaModal();}" class="flex-1 py-2 rounded-xl text-[12.5px] font-bold transition ${doaState.tab === 'return' ? 'bg-white dark:bg-[#223538] text-[#1B6364] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500'}">
+            <button onclick="if(!doaState.detectedMachine){startAutoMachineDetection();}else{doaState.tab='return'; renderDoaModal();}" class="flex-1 py-2 rounded-xl text-[12.5px] font-bold transition ${doaState.tab === 'return' ? 'bg-white dark:bg-[#223538] text-[#1E6B6B] dark:text-[#7CE0DC] shadow-sm' : 'text-slate-500'}">
               Atık Teslim Et
             </button>
           </div>
@@ -1685,7 +1745,6 @@
           ${doaState.tab === 'qr' ? `
             <div class="text-center">
               <div class="inline-block p-4 rounded-3xl bg-white border-2 border-[#E2EFEE] shadow-sm relative">
-                <!-- Clean Crisp SVG QR Code -->
                 <svg class="w-44 h-44 text-[#143E3F]" viewBox="0 0 100 100" fill="currentColor">
                   <rect x="6" y="6" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
                   <rect x="13" y="13" width="10" height="10" rx="1"/>
@@ -1694,7 +1753,7 @@
                   <rect x="6" y="70" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
                   <rect x="13" y="77" width="10" height="10" rx="1"/>
                   <rect x="38" y="8" width="6" height="6"/><rect x="48" y="8" width="6" height="14"/><rect x="58" y="16" width="6" height="6"/>
-                  <rect x="8" y="38" width="14" height="6"/><rect x="28" y="38" width="6" height="14"/><rect x="40" y="36" width="20" height="20" rx="4" fill="#33908D"/>
+                  <rect x="8" y="38" width="14" height="6"/><rect x="28" y="38" width="6" height="14"/><rect x="40" y="36" width="20" height="20" rx="4" fill="#2F9493"/>
                   <rect x="66" y="38" width="8" height="6"/><rect x="80" y="38" width="12" height="6"/><rect x="74" y="48" width="10" height="10"/>
                   <rect x="38" y="64" width="12" height="6"/><rect x="56" y="64" width="8" height="12"/><rect x="70" y="66" width="6" height="14"/>
                   <rect x="82" y="66" width="10" height="8"/><rect x="38" y="78" width="8" height="14"/><rect x="52" y="82" width="14" height="10"/>
@@ -1704,33 +1763,30 @@
               <div class="mt-3 font-bold text-[15px] text-slate-900 dark:text-[#E8F1F1]">${state.user.name}</div>
               <div class="text-[12.5px] text-slate-500 dark:text-slate-400">Öğrenci No: ${state.user.studentId} • Çarpan: <strong class="text-[#189A60]">${tier.current.label}</strong></div>
 
-              <!-- NFC Indicator -->
-              <div class="mt-4 p-3 rounded-2xl bg-[#EEFBF5] dark:bg-[#1B2F2D] flex items-center justify-center gap-2.5 text-[12.5px] font-semibold text-[#1B6364] dark:text-[#7CE0DC]">
+              <div class="mt-4 p-3 rounded-2xl bg-[#EEFBF5] dark:bg-[#1B2F2D] flex items-center justify-center gap-2.5 text-[12.5px] font-semibold text-[#1E6B6B] dark:text-[#7CE0DC]">
                 <span class="relative flex h-3 w-3">
-                  <span class="nfc-pulse absolute inline-flex h-full w-full rounded-full bg-[#33908D]"></span>
-                  <span class="relative inline-flex rounded-full h-3 w-3 bg-[#1B6364]"></span>
+                  <span class="nfc-pulse absolute inline-flex h-full w-full rounded-full bg-[#2F9493]"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-[#1E6B6B]"></span>
                 </span>
                 <span>NFC / İMÜKART Okutma Hazır</span>
               </div>
 
-              <button onclick="startAutoMachineDetection()" class="w-full mt-4 py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[14px] transition">
+              <button onclick="startAutoMachineDetection()" class="w-full mt-4 py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">
                 Makineye Okut & Otomatik Bağlan →
               </button>
             </div>
           ` : doaState.detecting ? `
-            <!-- Automatic Machine Detection State -->
             <div class="py-12 text-center">
-              <div class="w-16 h-16 rounded-full bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1B6364] dark:text-[#7CE0DC] mx-auto flex items-center justify-center mb-4 relative">
-                <span class="nfc-pulse absolute inset-0 rounded-full bg-[#33908D]/40"></span>
+              <div class="w-16 h-16 rounded-full bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] mx-auto flex items-center justify-center mb-4 relative">
+                <span class="nfc-pulse absolute inset-0 rounded-full bg-[#2F9493]/40"></span>
                 <svg class="w-8 h-8 relative" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10M12 6a6 6 0 1 0 6 6M12 10a2 2 0 1 0 2 2" stroke-linecap="round"/></svg>
               </div>
               <div class="text-[15.5px] font-bold text-slate-900 dark:text-[#E8F1F1]">Makine sensörü / QR kimliği otomatik algılanıyor...</div>
               <div class="text-[12px] text-slate-500 mt-1">Konum ve makine numarası DOA ağından doğrulanıyor</div>
             </div>
           ` : doaState.processing ? `
-            <!-- Processing / Pressing Animation -->
             <div class="py-10 text-center">
-              <div class="w-20 h-20 rounded-3xl bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1B6364] dark:text-[#7CE0DC] mx-auto flex items-center justify-center mb-4">
+              <div class="w-20 h-20 rounded-3xl bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] mx-auto flex items-center justify-center mb-4">
                 <svg class="w-10 h-10 press-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M5 8l7 7 7-7"/></svg>
               </div>
               <div class="text-[16px] font-bold text-slate-900 dark:text-[#E8F1F1]">
@@ -1739,7 +1795,7 @@
               <div class="text-[12.5px] text-slate-500 mt-1">MEDOA puanınız İMÜKART hesabınıza işleniyor</div>
             </div>
           ` : `
-            <!-- Waste Return Form (Auto-Detected Machine Badge Only) -->
+            <!-- Atık Teslim Formu (Otomatik Algılanan Makine Rozeti ile) -->
             <div class="space-y-4">
               <div class="p-3 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] border border-[#C6ECE0] dark:border-[#23493E] flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-[#18A34A] text-white flex items-center justify-center shrink-0">
@@ -1755,13 +1811,13 @@
                 <label class="block text-[12px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">Bırakılan Atık Türü</label>
                 <div class="grid grid-cols-2 gap-2">
                   ${[
-                    { id: 'plastic', icon: '🧴', label: 'Plastik Şişe', sub: '1 birim • %70 Pres' },
-                    { id: 'aluminum', icon: '🥫', label: 'Alüminyum Kutu', sub: '1 birim • Presleme' },
-                    { id: 'glass', icon: '🍾', label: 'Cam Şişe', sub: '1 birim • Kırıcı Hazne' },
-                    { id: 'battery', icon: '🔋', label: 'Atık Pil', sub: '50g = 1 birim • Tartımlı' },
-                    { id: 'cup', icon: '☕', label: 'Kampüs Bardağı', sub: `${state.cupRights} iade hakkı mevcut` }
+                    { id: 'plastic', icon: '🧴', label: 'Plastik Şişe', sub: '1 adet = 1 baz puan' },
+                    { id: 'aluminum', icon: '🥫', label: 'Alüminyum Kutu', sub: '1 adet = 1 baz puan' },
+                    { id: 'glass', icon: '🍾', label: 'Cam Şişe', sub: '1 adet = 2 baz puan' },
+                    { id: 'battery', icon: '🔋', label: 'Atık Pil', sub: '20g = 1 baz puan' },
+                    { id: 'cup', icon: '☕', label: 'Kampüs Bardağı', sub: `1 adet = 1 baz puan (${state.cupRights} hak)` }
                   ].map(w => `
-                    <button onclick="doaState.wasteType='${w.id}'; renderDoaModal();" class="p-2.5 rounded-xl border text-left transition ${doaState.wasteType === w.id ? 'border-[#33908D] bg-[#E9F7F5] dark:bg-[#1E3738]' : 'border-[#E5E9EB] dark:border-[#263B3E] bg-white dark:bg-[#0F1718]'} ${w.id === 'cup' ? 'col-span-2' : ''}">
+                    <button onclick="doaState.wasteType='${w.id}'; renderDoaModal();" class="p-2.5 rounded-xl border text-left transition ${doaState.wasteType === w.id ? 'border-[#2F9493] bg-[#E9F7F5] dark:bg-[#1E3738]' : 'border-[#E5E9EB] dark:border-[#263B3E] bg-white dark:bg-[#0F1718]'} ${w.id === 'cup' ? 'col-span-2' : ''}">
                       <div class="flex items-center gap-2">
                         <span class="text-[18px]">${w.icon}</span>
                         <div>
@@ -1776,10 +1832,10 @@
 
               ${doaState.wasteType === 'battery' ? `
                 <div class="p-3 rounded-xl bg-[#FFF8EB] dark:bg-[#2B2416] border border-amber-200 dark:border-amber-800/50">
-                  <div class="text-[12px] font-bold text-amber-800 dark:text-amber-300 mb-2">Atık Pil Ağırlığı (Hassas Tartım)</div>
+                  <div class="text-[12px] font-bold text-amber-800 dark:text-amber-300 mb-2">Atık Pil Ağırlığı (20g = 1 Puan)</div>
                   <div class="grid grid-cols-4 gap-1.5 mb-2">
-                    ${[50, 100, 150, 250].map(g => `
-                      <button onclick="doaState.batteryGrams=${g}; renderDoaModal();" class="py-1.5 rounded-lg text-[12px] font-bold ${doaState.batteryGrams === g ? 'bg-amber-600 text-white' : 'bg-white dark:bg-[#162224] text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800'}">${g}g</button>
+                    ${[20, 40, 80, 100].map(g => `
+                      <button onclick="doaState.batteryGrams=${g}; renderDoaModal();" class="py-1.5 rounded-lg text-[12px] font-bold ${doaState.batteryGrams === g ? 'bg-amber-600 text-white' : 'bg-white dark:bg-[#162224] text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800'}">${g}g (${g/20}P)</button>
                     `).join('')}
                   </div>
                   <p class="text-[10.5px] text-amber-800/90 dark:text-amber-300/80 leading-snug">
@@ -1801,13 +1857,19 @@
                 `
               ) : ''}
 
-              <!-- Reward Preview & Submit -->
-              <div class="p-3 rounded-xl bg-[#F4F8F8] dark:bg-[#0F1718] flex items-center justify-between">
-                <span class="text-[12px] font-semibold text-slate-600 dark:text-slate-400">Kazanılacak Puan (${tier.current.label}):</span>
-                <span class="text-[16px] font-extrabold text-[#189A60]">+${earnedPoints} Puan</span>
+              <!-- Çarpanlı Puan Hesaplama Önizlemesi -->
+              <div class="p-3 rounded-xl bg-[#F4F8F8] dark:bg-[#0F1718] space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[12px] font-semibold text-slate-600 dark:text-slate-400">Kazanılacak Puan (${tier.current.label}):</span>
+                  <span class="text-[16px] font-extrabold text-[#189A60]">+${calc.totalEarned} Puan</span>
+                </div>
+                <div class="text-[10.5px] text-slate-400 flex items-center justify-between">
+                  <span>Baz: ${calc.basePts} P ${calc.bonusEarned > 0 ? `• Çarpan Bonusu: +${calc.bonusEarned} P` : ''}</span>
+                  ${tier.current.multiplier > 1 && tier.current.multiplier < 2 ? `<span>Bonus havuzu: ${calc.nextPool}/4</span>` : ''}
+                </div>
               </div>
 
-              <button onclick="executeWasteReturn()" ${(doaState.wasteType === 'cup' && state.cupRights <= 0) ? 'disabled' : ''} class="w-full py-3.5 rounded-xl bg-[#33908D] hover:bg-[#297a77] disabled:opacity-45 text-white font-semibold text-[14.5px] transition">
+              <button onclick="executeWasteReturn()" ${(doaState.wasteType === 'cup' && state.cupRights <= 0) ? 'disabled' : ''} class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] disabled:opacity-45 text-white font-semibold text-[14.5px] transition">
                 Atığı Teslim Et & Puanı Al
               </button>
             </div>
@@ -1820,15 +1882,14 @@
     function executeWasteReturn() {
       const oldTierIdx = getCurrentTierInfo().currentIdx;
       const tier = getCurrentTierInfo();
-      const units = doaState.wasteType === 'battery' ? Math.floor(doaState.batteryGrams / 50) : 1;
-      const earnedPoints = Math.round(units * 10 * tier.current.multiplier);
+      const basePts = getSelectedWasteBasePoints();
+      const calc = calculateEarnedWithMultiplier(basePts, tier.current.multiplier, false);
       const machine = doaState.detectedMachine || state.machines[0];
 
       doaState.processing = true;
       renderDoaModal();
 
       setTimeout(() => {
-        // Update state
         if (doaState.wasteType === 'plastic') state.waste.plastic += 1;
         else if (doaState.wasteType === 'aluminum') state.waste.aluminum += 1;
         else if (doaState.wasteType === 'glass') state.waste.glass += 1;
@@ -1838,12 +1899,12 @@
           state.cupRights = Math.max(0, state.cupRights - 1);
         }
 
-        state.medoaPoints += earnedPoints;
+        state.medoaPoints += calc.totalEarned;
         machine.fill = Math.min(98, machine.fill + 1);
 
         addTransaction({
           title: `MEDOA • ${machine.id} ${machine.shortName}`,
-          amount: `+${earnedPoints} Puan`,
+          amount: `+${calc.totalEarned} Puan`,
           type: 'earn',
           category: 'medoa'
         });
@@ -1854,14 +1915,14 @@
         render();
 
         if (newTierInfo.currentIdx > oldTierIdx) {
-          showToast(`Tebrikler! ${newTierInfo.current.name} (${newTierInfo.current.label}) kademesine yükseldiniz! +${earnedPoints} Puan`);
+          showToast(`Tebrikler! Kademe ${newTierInfo.current.level} • ${newTierInfo.current.name} (${newTierInfo.current.label}) seviyesine ulaştınız! +${calc.totalEarned} Puan`);
         } else {
-          showToast(`${machine.id} algılandı • +${earnedPoints} MEDOA Puanı hesabınıza işlendi!`);
+          showToast(`${machine.id} algılandı • +${calc.totalEarned} MEDOA Puanı hesabınıza işlendi!`);
         }
       }, 900);
     }
 
-    // --- 2. KAFE FİŞİ TARAMA (STICKER'SIZ DİJİTAL ONAY) ---
+    // --- 2. STICKER'SIZ DİJİTAL FİŞ ONAYI ---
     function openReceiptScanner() {
       const html = `
         <div class="p-5 pb-8">
@@ -1880,7 +1941,6 @@
             Ek etiket ve yapışkan atığı üretmeden sipariş fişinizi doğrulayın. Ödemenizi <strong>İMÜKART</strong> ile yaptığınızda iade hakkınız otomatik tanımlanır.
           </div>
 
-          <!-- Simulated Receipt Camera Frame -->
           <div class="p-4 rounded-2xl bg-[#102627] text-white text-center mb-4 relative overflow-hidden">
             <div class="w-44 h-28 mx-auto border-2 border-dashed border-[#7CE0DC]/80 rounded-xl flex flex-col items-center justify-center bg-white/5">
               <svg class="w-8 h-8 text-[#7CE0DC] mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -1894,28 +1954,28 @@
 
           <div class="text-[12px] font-bold text-slate-500 dark:text-slate-400 mb-2">Hızlı Demo Fiş Onayı Seçin</div>
           <div class="space-y-2">
-            <button onclick="confirmReceipt('Coffy', 1)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#33908D] flex items-center justify-between transition text-left">
+            <button onclick="confirmReceipt('Coffy', 1)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#2F9493] flex items-center justify-between transition text-left">
               <div>
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Coffy • 1 Adet İçecek Fişi</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">Su bazlı (aqueous) bardak • +1 İade Hakkı</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#33908D] text-white text-[11.5px] font-bold">Onayla</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#2F9493] text-white text-[11.5px] font-bold">Onayla</span>
             </button>
 
-            <button onclick="confirmReceipt('Mom Cafe', 1)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#33908D] flex items-center justify-between transition text-left">
+            <button onclick="confirmReceipt('Mom Cafe', 1)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#2F9493] flex items-center justify-between transition text-left">
               <div>
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Mom Cafe • 1 Adet İçecek Fişi</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">rPET soğuk içecek bardağı • +1 İade Hakkı</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#33908D] text-white text-[11.5px] font-bold">Onayla</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#2F9493] text-white text-[11.5px] font-bold">Onayla</span>
             </button>
 
-            <button onclick="confirmReceipt('Zeytin Cafe', 2)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#33908D] flex items-center justify-between transition text-left">
+            <button onclick="confirmReceipt('Zeytin Cafe', 2)" class="w-full p-3 rounded-xl bg-[#F8FAFA] dark:bg-[#1B2B2D] border border-[#E5ECEC] dark:border-[#263B3E] hover:border-[#2F9493] flex items-center justify-between transition text-left">
               <div>
                 <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">Zeytin Cafe • 2 Adet İçecek Fişi</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">İMÜKART otomatik eşleşme • +2 İade Hakkı</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#33908D] text-white text-[11.5px] font-bold">Onayla</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#2F9493] text-white text-[11.5px] font-bold">Onayla</span>
             </button>
           </div>
         </div>
@@ -1930,7 +1990,7 @@
       showToast(`${cafeName} fişi onaylandı! +${count} Kampüs Bardağı İade Hakkı tanımlandı.`);
     }
 
-    // --- 3. MAKİNE DETAY MODALI (SADECE CANLI İZLEME) ---
+    // --- 3. MAKİNE DETAY MODALI ---
     function openMachineDetail(id) {
       const m = state.machines.find(x => x.id === id);
       if (!m) return;
@@ -1949,7 +2009,7 @@
 
           <div class="space-y-3 mb-5">
             ${[
-              { label: 'Plastik / Alüminyum Pres Haznesi (%70 Sıkıştırma)', val: m.presFill, color: 'bg-[#33908D]' },
+              { label: 'Plastik / Alüminyum Pres Haznesi (%70 Sıkıştırma)', val: m.presFill, color: 'bg-[#2F9493]' },
               { label: 'Cam Ambalaj Kırıcı Haznesi', val: m.glassFill, color: 'bg-[#0284C7]' },
               { label: 'Alev Geciktirici Yalıtımlı Atık Pil Haznesi', val: m.batteryFill, color: 'bg-amber-500' },
               { label: 'Kampüs Bardağı & Sıvı Boşaltma Drenaj Haznesi', val: m.cupFill, color: 'bg-[#189A60]' }
@@ -1970,7 +2030,7 @@
             Not: Atık bırakırken makine seçmenize gerek yoktur; QR/NFC okutulduğunda sistem bulunduğunuz makineyi otomatik algılar.
           </p>
 
-          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#33908D] hover:bg-[#297a77] text-white font-semibold text-[14px] transition">
+          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">
             Kapat
           </button>
         </div>
@@ -1978,7 +2038,7 @@
       openModal(html);
     }
 
-    // --- 4. PUAN HARCA & KUPON / 1:1 TL İNDİRİM KODU MODALI ---
+    // --- 4. PUAN HARCA & KOD AL MODALI ---
     let spendState = {
       venue: 'Coffy', // 'Yemekhane' | 'Coffy' | 'Mom Cafe' | 'Zeytin Cafe' | 'İMÜ Store'
       customPts: 30,
@@ -1989,7 +2049,6 @@
       if (initialVenue) spendState.venue = initialVenue;
       spendState.customPts = Math.min(Math.max(1, spendState.customPts), Math.max(1, state.medoaPoints));
       renderSpendPointsModal();
-      // If opened directly to a right-side venue like İMÜ Store, scroll it into view
       const strip = document.getElementById('spendVenueStrip');
       if (strip && initialVenue) {
         const activeBtn = strip.querySelector('[data-active-venue="1"]');
@@ -2021,19 +2080,19 @@
       const maxP = Math.max(1, state.medoaPoints);
       const hasPoints = state.medoaPoints > 0;
 
-      // Custom 1:1 TL Discount Code Section HTML (Reusable for Coffy, Mom Cafe, Zeytin Cafe, İMÜ Store)
+      // Puan Kadar TL İndirim Kodu (1 Puan = ₺1)
       const customTlBox = `
         <div class="p-3.5 rounded-2xl bg-[#F4F9F9] dark:bg-[#0F1718] border border-[#D4E7E6] dark:border-[#243B3D] space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[13px] font-bold text-[#1B6364] dark:text-[#7CE0DC]">Puan Kadar TL İndirim Kodu</div>
+              <div class="text-[13px] font-bold text-[#1E6B6B] dark:text-[#7CE0DC]">Puan Kadar TL İndirim Kodu</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">Bu seçenekte <strong>1 Puan = ₺1 indirim</strong> geçerlidir</div>
             </div>
             <span class="px-2 py-0.5 rounded-full bg-[#18A34A]/15 text-[#189A60] text-[10.5px] font-bold">1 P = ₺1</span>
           </div>
 
           <div class="flex items-center gap-2.5">
-            <input type="range" min="1" max="${maxP}" value="${Math.min(spendState.customPts, maxP)}" oninput="updateCustomPts(this.value)" ${!hasPoints ? 'disabled' : ''} class="flex-1 accent-[#33908D]"/>
+            <input type="range" min="1" max="${maxP}" value="${Math.min(spendState.customPts, maxP)}" oninput="updateCustomPts(this.value)" ${!hasPoints ? 'disabled' : ''} class="flex-1 accent-[#2F9493]"/>
             <input type="number" min="1" max="${maxP}" value="${hasPoints ? Math.min(spendState.customPts, maxP) : 0}" onchange="updateCustomPts(this.value)" ${!hasPoints ? 'disabled' : ''} class="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#162224] border border-[#D4DFE2] dark:border-[#2B4043] text-center text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]"/>
           </div>
 
@@ -2041,10 +2100,10 @@
             ${[20, 35, 75].map(chip => `
               <button onclick="updateCustomPts(${chip})" ${state.medoaPoints < chip ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#D4DFE2] dark:border-[#2B4043] bg-white dark:bg-[#162224] text-slate-700 dark:text-slate-300 disabled:opacity-40">${chip} P (₺${chip})</button>
             `).join('')}
-            <button onclick="updateCustomPts(${state.medoaPoints})" ${!hasPoints ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1B6364] dark:text-[#7CE0DC] disabled:opacity-40">Tümü (${state.medoaPoints} P)</button>
+            <button onclick="updateCustomPts(${state.medoaPoints})" ${!hasPoints ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#E9F7F5] dark:bg-[#1E3738] text-[#1E6B6B] dark:text-[#7CE0DC] disabled:opacity-40">Tümü (${state.medoaPoints} P)</button>
           </div>
 
-          <button onclick="redeemReward('${v}', '₺${spendState.customPts} İndirim Kodu (1 Puan = ₺1)', ${spendState.customPts}, '${v.slice(0,3).toUpperCase()}')" ${!hasPoints || state.medoaPoints < spendState.customPts ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-[#33908D] hover:bg-[#297a77] disabled:opacity-40 text-white font-bold text-[13px] transition">
+          <button onclick="redeemReward('${v}', '₺${spendState.customPts} İndirim Kodu (1 Puan = ₺1)', ${spendState.customPts}, '${v.slice(0,3).toUpperCase()}')" ${!hasPoints || state.medoaPoints < spendState.customPts ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] disabled:opacity-40 text-white font-bold text-[13px] transition">
             ${spendState.customPts} Puan = ₺${spendState.customPts} ${v} İndirim Kodu Oluştur
           </button>
         </div>
@@ -2062,7 +2121,7 @@
                   <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Kuzey Kampüs Yemekhanesi • İMÜKART'a tanımlanır</div>
                 </div>
               </div>
-              <button onclick="redeemMealRightFromModal(1)" ${state.medoaPoints < 100 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#33908D] hover:bg-[#297a77] disabled:opacity-40 text-white text-[12.5px] font-bold whitespace-nowrap shrink-0 transition">
+              <button onclick="redeemMealRightFromModal(1)" ${state.medoaPoints < 100 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] disabled:opacity-40 text-white text-[12.5px] font-bold whitespace-nowrap shrink-0 transition">
                 100 Puan
               </button>
             </div>
@@ -2083,7 +2142,7 @@
                   <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Coffy kampüs şubesi</div>
                 </div>
               </div>
-              <button onclick="redeemReward('Coffy', '1 Orta Boy Kahve', 50, 'CFY')" ${state.medoaPoints < 50 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#33908D] hover:bg-[#297a77] disabled:opacity-40 text-white text-[12px] font-bold transition">
+              <button onclick="redeemReward('Coffy', '1 Orta Boy Kahve', 50, 'CFY')" ${state.medoaPoints < 50 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] disabled:opacity-40 text-white text-[12px] font-bold transition">
                 50 Puan
               </button>
             </div>
@@ -2102,7 +2161,7 @@
                   <div class="text-[11.5px] text-slate-500 dark:text-slate-400">Zeytin Cafe sıcak içecek</div>
                 </div>
               </div>
-              <button onclick="redeemReward('Zeytin Cafe', '1 Çay-Kahve Hakkı', 25, 'ZYT')" ${state.medoaPoints < 25 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#33908D] hover:bg-[#297a77] disabled:opacity-40 text-white text-[12px] font-bold transition">
+              <button onclick="redeemReward('Zeytin Cafe', '1 Çay-Kahve Hakkı', 25, 'ZYT')" ${state.medoaPoints < 25 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] disabled:opacity-40 text-white text-[12px] font-bold transition">
                 25 Puan
               </button>
             </div>
@@ -2128,15 +2187,13 @@
             </button>
           </div>
 
-          <!-- Rule Info Banner -->
           <div class="p-3 rounded-xl bg-[#EEFBF5] dark:bg-[#172D27] border border-[#C6ECE0] dark:border-[#23493E] text-[11px] text-[#145338] dark:text-[#95E4C6] leading-relaxed mb-3.5">
             ℹ️ MEDOA puanları doğrudan nakit TL değildir; sabit ödüller kendi puan değeriyle kullanılır. <strong>"Puan Kadar TL İndirim Kodu"</strong> seçeneğinde ise <strong>1 Puan = ₺1 indirim</strong> olarak geçerlidir.
           </div>
 
-          <!-- Swipeable / Draggable Venue Selector Pills -->
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Harcama Noktası Seçin</span>
-            <span class="text-[10.5px] font-semibold text-[#33908D]">← Yana kaydır →</span>
+            <span class="text-[10.5px] font-semibold text-[#2F9493]">← Yana kaydır →</span>
           </div>
           <div class="flex items-center gap-1.5 mb-3.5">
             <button type="button" onclick="scrollStripBy('spendVenueStrip', -130)" aria-label="Sola kaydır" class="w-7 h-7 rounded-full bg-[#F0F3F4] dark:bg-[#1C2C2E] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 hover:bg-[#e1e8ea] transition">
@@ -2144,7 +2201,7 @@
             </button>
             <div id="spendVenueStrip" data-hscroll class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 flex-1">
               ${venues.map(item => `
-                <button type="button" data-active-venue="${v === item ? '1' : '0'}" onclick="selectSpendVenue('${item}')" class="px-3.5 py-1.5 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition ${v === item ? 'bg-[#1B6364] text-white shadow-sm' : 'bg-[#F0F3F4] dark:bg-[#1C2C2E] text-slate-600 dark:text-slate-300 hover:bg-[#e4ebeb]'}">
+                <button type="button" data-active-venue="${v === item ? '1' : '0'}" onclick="selectSpendVenue('${item}')" class="px-3.5 py-1.5 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition ${v === item ? 'bg-[#1E6B6B] text-white shadow-sm' : 'bg-[#F0F3F4] dark:bg-[#1C2C2E] text-slate-600 dark:text-slate-300 hover:bg-[#e4ebeb]'}">
                   ${item}
                 </button>
               `).join('')}
@@ -2191,19 +2248,16 @@
             </div>
           </div>
 
-          <button onclick="closeModal(); showToast('${requiredPts} Puan ile ${mealCount} Yemek Hakkı İMÜKART\\'ınıza yüklendi.');" class="w-full py-3.5 rounded-xl bg-[#33908D] text-white font-semibold text-[14.5px]">
+          <button onclick="closeModal(); showToast('${requiredPts} Puan ile ${mealCount} Yemek Hakkı İMÜKART\\'ınıza yüklendi.');" class="w-full py-3.5 rounded-xl bg-[#2F9493] text-white font-semibold text-[14.5px]">
             Tamam
           </button>
         </div>
       `);
     }
 
-    function redeemReward(place, title, pts, prefix = 'MDA', alsoLogImukart = false) {
+    function redeemReward(place, title, pts, prefix = 'MDA') {
       if (state.medoaPoints < pts) return;
       state.medoaPoints -= pts;
-      if (place === 'Yemekhane') {
-        state.mealRights += 1;
-      }
       const code = `MEDOA-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
       const coupon = {
         code,
@@ -2234,8 +2288,7 @@
           <h3 class="text-[18px] font-extrabold text-slate-900 dark:text-[#E8F1F1]">Kodunuz Hazır!</h3>
           <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">${coupon.place} • ${coupon.title}</p>
 
-          <!-- Mini QR + Copyable Code -->
-          <div class="my-4 p-4 rounded-2xl bg-[#F4F8F8] dark:bg-[#0F1718] border border-dashed border-[#33908D] flex flex-col items-center">
+          <div class="my-4 p-4 rounded-2xl bg-[#F4F8F8] dark:bg-[#0F1718] border border-dashed border-[#2F9493] flex flex-col items-center">
             <svg class="w-28 h-28 text-[#143E3F] dark:text-[#7CE0DC] mb-2.5" viewBox="0 0 100 100" fill="currentColor">
               <rect x="6" y="6" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
               <rect x="13" y="13" width="10" height="10" rx="1"/>
@@ -2244,17 +2297,17 @@
               <rect x="6" y="70" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
               <rect x="13" y="77" width="10" height="10" rx="1"/>
               <rect x="40" y="12" width="8" height="12"/><rect x="54" y="12" width="8" height="8"/>
-              <rect x="12" y="42" width="16" height="8"/><rect x="38" y="38" width="24" height="24" rx="4" fill="#33908D"/>
+              <rect x="12" y="42" width="16" height="8"/><rect x="38" y="38" width="24" height="24" rx="4" fill="#2F9493"/>
               <rect x="70" y="42" width="18" height="8"/><rect x="40" y="72" width="14" height="14"/><rect x="64" y="72" width="22" height="14"/>
             </svg>
             <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Kasada Gösterilecek Kod</div>
-            <div class="text-[20px] font-extrabold tracking-widest text-[#1B6364] dark:text-[#7CE0DC] mt-0.5">${coupon.code}</div>
-            <button onclick="copyCodeText('${coupon.code}')" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C2C2E] border border-[#D4DFE2] dark:border-[#2B4043] text-[11.5px] font-bold text-[#1B6364] dark:text-[#7CE0DC]">
+            <div class="text-[20px] font-extrabold tracking-widest text-[#1E6B6B] dark:text-[#7CE0DC] mt-0.5">${coupon.code}</div>
+            <button onclick="copyCodeText('${coupon.code}')" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C2C2E] border border-[#D4DFE2] dark:border-[#2B4043] text-[11.5px] font-bold text-[#1E6B6B] dark:text-[#7CE0DC]">
               Kodu Kopyala
             </button>
           </div>
 
-          <button onclick="closeModal(); showToast('${coupon.place} için ${coupon.pts} puan kullanıldı.');" class="w-full py-3.5 rounded-xl bg-[#33908D] text-white font-semibold text-[14.5px]">
+          <button onclick="closeModal(); showToast('${coupon.place} için ${coupon.pts} puan kullanıldı.');" class="w-full py-3.5 rounded-xl bg-[#2F9493] text-white font-semibold text-[14.5px]">
             Tamam
           </button>
         </div>
@@ -2275,7 +2328,7 @@
           ${state.activeCoupons.length === 0 ? `
             <div class="py-10 text-center text-slate-400 text-[13.5px]">
               Henüz oluşturulmuş aktif kuponunuz yok.<br/>
-              <button onclick="openSpendPointsModal()" class="mt-3 px-4 py-2 rounded-xl bg-[#33908D] text-white font-semibold text-[12.5px]">Puan Harca & Kod Al</button>
+              <button onclick="openSpendPointsModal()" class="mt-3 px-4 py-2 rounded-xl bg-[#2F9493] text-white font-semibold text-[12.5px]">Puan Harca & Kod Al</button>
             </div>
           ` : `
             <div class="space-y-2.5">
@@ -2283,9 +2336,9 @@
                 <div class="p-3.5 rounded-2xl bg-[#F8FAFA] dark:bg-[#0F1718] border border-[#E2ECEB] dark:border-[#253A3C] flex items-center justify-between">
                   <div>
                     <div class="text-[13px] font-bold text-slate-800 dark:text-[#E8F1F1]">${c.place} • ${c.title}</div>
-                    <div class="text-[12px] font-extrabold text-[#1B6364] dark:text-[#7CE0DC] tracking-wider mt-0.5">${c.code}</div>
+                    <div class="text-[12px] font-extrabold text-[#1E6B6B] dark:text-[#7CE0DC] tracking-wider mt-0.5">${c.code}</div>
                   </div>
-                  <button onclick="copyCodeText('${c.code}')" class="px-3 py-1.5 rounded-xl bg-[#33908D] text-white text-[11.5px] font-bold">Kopyala</button>
+                  <button onclick="copyCodeText('${c.code}')" class="px-3 py-1.5 rounded-xl bg-[#2F9493] text-white text-[11.5px] font-bold">Kopyala</button>
                 </div>
               `).join('')}
             </div>
@@ -2307,7 +2360,7 @@
       showToast(`Kod kopyalandı: ${text}`);
     }
 
-    // --- 5. KULLANICI SÖZLEŞMESİ BOTTOM SHEET ---
+    // --- 5. KULLANICI SÖZLEŞMESİ ---
     function openTermsSheet() {
       const html = `
         <div class="p-5 pb-8">
@@ -2321,30 +2374,30 @@
           <div class="py-4 space-y-3 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
             <p><strong>1. İMÜKART & MEDOA Kapsamı:</strong> İstanbul Medeniyet Üniversitesi İMÜKART uygulaması üzerinden sunulan MEDOA (Akıllı Depozito İade ve Kampüs İçi Teşvik Sistemi), kampüs içi geri dönüşüm teşvik puanlarının takibi ve harcanması amacıyla işletilmektedir.</p>
             <p><strong>2. KVKK ve Veri Minimizasyonu:</strong> Öğrenci kimlik ve atık iade verileri 6698 sayılı KVKK kapsamında yalnızca puan hesaplama, kademe belirleme ve anonimleştirilmiş sürdürülebilirlik raporlaması için işlenir; rol bazlı erişim yetkilendirmesi ile korunur.</p>
-            <p><strong>3. Puan ve Çarpan Kuralları:</strong> Aylık teslim edilen atık birimlerine göre kazanılan çarpanlar bir sonraki takvim ayında geçerli olur. Puanlar Yemekhane, Coffy, Mom Cafe, Zeytin Cafe ve İMÜ Store noktalarında kullanılabilir.</p>
+            <p><strong>3. Puan ve Çarpan Kuralları:</strong> Karton bardak, plastik ve alüminyum 1 baz puan; cam 2 baz puan; atık pilin 20 gramı 1 baz puandır. Aylık teslim edilen atık birimlerine göre kazanılan çarpanlar bir sonraki takvim ayında geçerli olur.</p>
           </div>
-          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#33908D] text-white font-semibold text-[14px]">Anladım</button>
+          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] text-white font-semibold text-[14px]">Anladım</button>
         </div>
       `;
       openModal(html);
     }
 
-    // --- KEYBOARD SHORTCUT: Press 'D' on desktop to toggle Demo Panel ---
+    // --- KLAVYE KISAYOLU ('D' TUŞU İLE GİZLİ DEMO PANELİ) ---
     document.addEventListener('keydown', function(e) {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if ((e.key === 'd' || e.key === 'D') && window.innerWidth >= 1024) {
+      if ((e.key === 'd' || e.key === 'D') && window.innerWidth > 480) {
         toggleDesktopDemoPanel();
       }
     });
 
-    // --- INITIALIZE APP ---
+    // --- UYGULAMA BAŞLATMA ---
     window.onload = function() {
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
       updateStatusBarColor();
       window.addEventListener('resize', updateStatusBarColor);
-      if (new URLSearchParams(window.location.search).get('demo') === '1' && window.innerWidth >= 1024) {
+      if (new URLSearchParams(window.location.search).get('demo') === '1' && window.innerWidth > 480) {
         toggleDesktopDemoPanel();
       }
       render();

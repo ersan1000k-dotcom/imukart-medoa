@@ -1263,7 +1263,7 @@
               <div class="grid grid-cols-2 gap-2.5 mt-4">
                 <button onclick="openDoaSimulator('qr')" class="py-3 px-2.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 shadow-sm transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
-                  <span>QR / NFC Okut</span>
+                  <span>QR Kod Okut</span>
                 </button>
                 <button onclick="openSpendPointsModal()" class="py-3 px-2.5 rounded-xl bg-[#E9F7F5] dark:bg-[#1C3335] hover:bg-[#d7f0ec] text-[#1E6B6B] dark:text-[#7CE0DC] font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/></svg>
@@ -1966,7 +1966,7 @@
             <div class="flex items-center justify-between mb-3 text-left">
               <div>
                 <h3 class="text-[17px] font-extrabold text-slate-900 dark:text-[#E8F1F1]">Akıllı DOA Makinesi</h3>
-                <p class="text-[12px] text-slate-500 dark:text-slate-400">Tek QR/NFC okutma ile 4 bölmenin tamamı aynı anda açılır</p>
+                <p class="text-[12px] text-slate-500 dark:text-slate-400">QR kodunuzu okuttuğunuzda 4 bölmenin tamamı aynı anda açılır</p>
               </div>
               <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 dark:bg-[#223538] text-slate-500">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
@@ -2007,18 +2007,14 @@
               </div>
 
               <div class="mt-2.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400 leading-snug">
-                Atığınızı ilgili hazneye bırakın; makine adet ve pil gramajını otomatik algılar, son atıktan 10 sn sonra işlemi bitirir.
+                Atığınızı ilgili hazneye bırakın; makine adet ve pil gramajını otomatik algılar, son atıktan 10 sn sonra işlemi bitirir. Fiziksel İMÜKART kullanıyorsanız uygulamayı açmadan kartınızı doğrudan makineye okutabilirsiniz.
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-              <button onclick="scanDoaDevice('QR Kod')" class="py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-bold text-[13px] transition">
-                QR Kodu Okut
-              </button>
-              <button onclick="scanDoaDevice('İMÜKART NFC')" class="py-3.5 rounded-xl bg-[#1E6B6B] hover:bg-[#175555] text-white font-bold text-[13px] transition">
-                NFC Kart Dokundur
-              </button>
-            </div>
+            <button onclick="scanDoaDevice('QR Kod')" class="w-full py-3.5 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-bold text-[14px] flex items-center justify-center gap-2 shadow-sm transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
+              <span>QR Kodu Okut</span>
+            </button>
           </div>
         `);
         return;
@@ -2286,7 +2282,7 @@
           </div>
 
           <p class="text-[11.5px] text-slate-500 dark:text-slate-400 text-center mb-4">
-            Not: Atık bırakırken makine seçmenize gerek yoktur; QR/NFC okutulduğunda sistem bulunduğunuz makineyi otomatik algılar.
+            Not: Atık bırakırken makine seçmenize gerek yoktur; QR kodunuzu veya doğrudan İMÜKART'ınızı okuttuğunuzda sistem bulunduğunuz makineyi otomatik algılar.
           </p>
 
           <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">

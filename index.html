@@ -173,7 +173,7 @@
         padding-top: 12px;
       }
       .nav-bottom-safe {
-        bottom: 18px;
+        bottom: 26px;
       }
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -330,6 +330,11 @@
         </div>
       </div>
 
+      <!-- ==================== iPHONE ALT ANA EKRAN ÇİZGİSİ (HOME INDICATOR) ==================== -->
+      <div id="homeIndicatorBar" onclick="handleHomeIndicatorAction()" title="Ana Menüye Dön" role="button" aria-label="Uygulama Ana Menüsüne Dön" class="hidden min-[481px]:flex absolute bottom-0 left-0 right-0 h-[24px] items-end justify-center pb-[7px] z-[60] cursor-pointer select-none group">
+        <div class="w-[134px] h-[5px] rounded-full bg-slate-900/80 dark:bg-white/80 group-hover:bg-slate-900 dark:group-hover:bg-white group-hover:scale-x-105 group-active:scale-95 group-active:-translate-y-0.5 transition-all duration-150"></div>
+      </div>
+
     </div>
 
     <!-- ==================== GİZLİ MASAÜSTÜ SUNUM / CANLI DEMO PANELİ (Klavyeden 'D' ile Aç/Kapat) ==================== -->
@@ -378,7 +383,7 @@
 
           <div class="pt-3 mt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 text-[12px]">
             <button onclick="toggleDarkMode()" class="flex-1 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold transition">Koyu Mod</button>
-            <button onclick="resetDemoState()" class="flex-1 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition">Demoyu Sıfırla</button>
+            <button onclick="resetDemoState()" class="flex-1 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition">Demoyu Sıfırla (R)</button>
           </div>
         </div>
       </div>
@@ -514,7 +519,7 @@
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
-    // --- GİZLİ SUNUM KISAYOLLARI ('D' PANEL, 'M' AY GEÇİŞİ, MOBİLDE 5 DOKUNUŞ) ---
+    // --- GİZLİ SUNUM KISAYOLLARI ('D' PANEL, 'M' AY GEÇİŞİ, 'R' SIFIRLA, MOBİLDE 5 DOKUNUŞ) ---
     function toggleDesktopDemoPanel() {
       const panel = document.getElementById('desktopSidePanel');
       if (!panel) return;
@@ -2389,22 +2394,66 @@
       openModal(html);
     }
 
-    // --- KLAVYE KISAYOLLARI ('D' DEMO PANELİ, 'M' GİZLİ AY SONU KADEME GEÇİŞİ) ---
+    // --- KLAVYE KISAYOLLARI ('D' DEMO PANELİ, 'M' AY SONU KADEME GEÇİŞİ, 'R' DEMOYU SIFIRLA) ---
     document.addEventListener('keydown', function(e) {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if ((e.key === 'd' || e.key === 'D') && window.innerWidth > 480) {
         toggleDesktopDemoPanel();
       } else if (e.key === 'm' || e.key === 'M') {
         simulateMonthEndRollover(true);
+      } else if (e.key === 'r' || e.key === 'R') {
+        resetDemoState();
       }
     });
+
+    // --- iPHONE ALT ÇİZGİ (HOME INDICATOR) TIKLAMA & YUKARI KAYDIRMA ---
+    function handleHomeIndicatorAction() {
+      const modalOpen = !document.getElementById('modalOverlay').classList.contains('hidden');
+      if (modalOpen) {
+        closeModal();
+      }
+      if (state.currentScreen !== 'home') {
+        navigate('home');
+      } else {
+        const sc = document.getElementById('screenContainer');
+        if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function initHomeIndicatorSwipe() {
+      const bar = document.getElementById('homeIndicatorBar');
+      if (!bar) return;
+      let startY = null;
+      bar.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) startY = e.touches[0].clientY;
+      }, { passive: true });
+      bar.addEventListener('touchend', (e) => {
+        if (startY !== null && e.changedTouches && e.changedTouches[0]) {
+          const deltaY = startY - e.changedTouches[0].clientY;
+          if (deltaY > 12) handleHomeIndicatorAction();
+        }
+        startY = null;
+      }, { passive: true });
+      bar.addEventListener('mousedown', (e) => {
+        startY = e.clientY;
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (startY !== null) {
+          const deltaY = startY - e.clientY;
+          if (deltaY > 12) handleHomeIndicatorAction();
+          startY = null;
+        }
+      });
+    }
 
     // --- UYGULAMA BAŞLATMA ---
     window.onload = function() {
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
       updateStatusBarColor();
+      initHomeIndicatorSwipe();
       window.addEventListener('resize', updateStatusBarColor);
       if (new URLSearchParams(window.location.search).get('demo') === '1' && window.innerWidth > 480) {
         toggleDesktopDemoPanel();

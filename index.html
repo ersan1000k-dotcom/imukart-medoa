@@ -161,13 +161,13 @@
     }
     /* iOS Safe Area helpers for native full-screen PWA look */
     .pt-safe-header {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 38px);
     }
     .pt-safe-bar {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 34px);
     }
     .nav-bottom-safe {
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
     }
     @media (min-width: 768px) {
       .pt-safe-header {
@@ -241,7 +241,7 @@
   <div class="w-full max-w-[1040px] flex flex-col md:flex-row items-center md:items-start justify-center gap-6">
 
     <!-- ==================== PHONE FRAME (Responsive: Fullscreen on Mobile, iPhone Frame on Desktop) ==================== -->
-    <div id="appRoot" class="w-full h-[100dvh] md:w-[396px] md:h-[836px] md:max-h-[92vh] bg-white dark:bg-[#0F1718] md:rounded-[48px] md:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] md:border-[10px] md:border-[#181C1D] relative flex flex-col overflow-hidden theme-transition">
+    <div id="appRoot" class="fixed inset-0 md:relative md:inset-auto w-full h-full md:w-[396px] md:h-[836px] md:max-h-[92vh] bg-white dark:bg-[#0F1718] md:rounded-[48px] md:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] md:border-[10px] md:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
 
       <!-- iOS Status Bar (Visible on Desktop Frame & Top of App) -->
       <div id="statusBar" class="hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none transition-colors duration-200">
@@ -268,8 +268,8 @@
       </div>
 
       <!-- Global Toast Notification (Top Sliding Green Bar) -->
-      <div id="toastContainer" class="hidden absolute top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top,0px)] md:pt-10 px-0">
-        <div id="toastBar" class="bg-[#18A34A] text-white px-4 py-3.5 flex items-center justify-between shadow-lg toast-enter">
+      <div id="toastContainer" class="hidden absolute top-0 left-0 right-0 z-50 md:pt-10 px-0">
+        <div id="toastBar" class="bg-[#18A34A] text-white px-4 pt-[calc(env(safe-area-inset-top,0px)+28px)] md:pt-3.5 pb-3.5 flex items-center justify-between shadow-lg toast-enter">
           <div class="flex items-center gap-2.5">
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="9.5"/>
@@ -286,7 +286,7 @@
       </div>
 
       <!-- ==================== MAIN SCROLLABLE VIEWPORT ==================== -->
-      <div id="screenContainer" class="flex-1 overflow-y-auto no-scrollbar relative bg-white dark:bg-[#0F1718] theme-transition">
+      <div id="screenContainer" class="flex-1 overflow-y-auto overscroll-none no-scrollbar relative bg-white dark:bg-[#0F1718] theme-transition">
         <!-- Dynamic Screen Content Rendered Here -->
       </div>
 

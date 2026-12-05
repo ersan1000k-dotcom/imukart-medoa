@@ -428,9 +428,9 @@
         activeTierIndex: 2,
         waste: {
           plastic: 42,       // 42 birim (1 tanesi = 1 baz puan)
-          glass: 22,         // 22 birim (1 tanesi = 2 baz puan)
-          aluminum: 30,      // 30 birim (1 tanesi = 1 baz puan)
-          batteryGrams: 200, // 20g = 1 birim -> 10 birim (20g = 1 baz puan)
+          glass: 22,         // 22 birim (1 tanesi = 3 baz puan)
+          aluminum: 30,      // 30 birim (1 tanesi = 2 baz puan)
+          batteryGrams: 200, // 20g = 1 birim -> 10 birim (20g = 3 baz puan)
           cups: 20           // 20 birim (1 tanesi = 1 baz puan)
         },
         machines: [
@@ -624,7 +624,7 @@
       { level: 5, name: 'Maksimum Çarpan', min: 200, max: Infinity, multiplier: 2.00, label: '2,00x', rule: 'Her atık/baz puanda +1 bonus puan (2 katı)' }
     ];
 
-    // Atık pil: 20 gram = 1 birim (1 puan)
+    // Atık pil: 20 gram = 1 birim (3 baz puan)
     function getTotalUnits() {
       const batteryUnits = Math.floor(state.waste.batteryGrams / 20);
       return state.waste.plastic + state.waste.glass + state.waste.aluminum + batteryUnits + state.waste.cups;
@@ -1685,9 +1685,9 @@
             ${[
               { icon: '☕', name: 'Karton / Kampüs Bardağı', desc: 'Su bazlı (aqueous) & rPET bardaklar', unit: '1 Adet = 1 Puan' },
               { icon: '🧴', name: 'Plastik Ambalaj', desc: 'PET su ve meşrubat şişeleri', unit: '1 Adet = 1 Puan' },
-              { icon: '🥫', name: 'Alüminyum / Metal Atık', desc: 'İçecek kutuları (preslemeli)', unit: '1 Adet = 1 Puan' },
-              { icon: '🍾', name: 'Cam Ambalaj', desc: 'Cam içecek şişeleri (kırıcı hazne)', unit: '1 Adet = 2 Puan' },
-              { icon: '🔋', name: 'Atık Pil', desc: 'Hassas tartım sensörlü güvenlik haznesi', unit: '20 Gram = 1 Puan' }
+              { icon: '🥫', name: 'Alüminyum / Metal Atık', desc: 'İçecek kutuları (preslemeli)', unit: '1 Adet = 2 Puan' },
+              { icon: '🍾', name: 'Cam Ambalaj', desc: 'Cam içecek şişeleri (kırıcı hazne)', unit: '1 Adet = 3 Puan' },
+              { icon: '🔋', name: 'Atık Pil', desc: 'Hassas tartım sensörlü güvenlik haznesi', unit: '20 Gram = 3 Puan' }
             ].map(item => `
               <div class="p-3 rounded-2xl bg-[#F8FAFA] dark:bg-[#0F1718] border border-[#E4EEEE] dark:border-[#243B3D] flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1780,9 +1780,10 @@
     }
 
     function getSelectedWasteBasePoints() {
-      if (doaState.wasteType === 'glass') return 2;
-      if (doaState.wasteType === 'battery') return Math.max(1, Math.floor(doaState.batteryGrams / 20));
-      return 1; // plastic, aluminum, cup -> 1 baz puan
+      if (doaState.wasteType === 'glass') return 3;
+      if (doaState.wasteType === 'aluminum') return 2;
+      if (doaState.wasteType === 'battery') return Math.max(1, Math.floor(doaState.batteryGrams / 20)) * 3;
+      return 1; // plastic, cup -> 1 baz puan
     }
 
     function renderDoaModal() {
@@ -1844,15 +1845,15 @@
 
       const wasteOptions = [
         { id: 'plastic', icon: '🧴', label: 'Plastik', sub: '1 Adet = 1 P' },
-        { id: 'aluminum', icon: '🥫', label: 'Alüminyum', sub: '1 Adet = 1 P' },
-        { id: 'glass', icon: '🍾', label: 'Cam Şişe', sub: '1 Adet = 2 P' },
-        { id: 'battery', icon: '🔋', label: 'Atık Pil', sub: '20g = 1 P' },
+        { id: 'aluminum', icon: '🥫', label: 'Alüminyum', sub: '1 Adet = 2 P' },
+        { id: 'glass', icon: '🍾', label: 'Cam Şişe', sub: '1 Adet = 3 P' },
+        { id: 'battery', icon: '🔋', label: 'Atık Pil', sub: '20g = 3 P' },
         { id: 'cup', icon: '☕', label: 'Kampüs Bardağı', sub: `${state.cupRights} hak` }
       ];
 
       let chamberNote = '🔄 Dahili presleme ünitesi hacmi %70 küçültür.';
       if (doaState.wasteType === 'glass') chamberNote = '🛡️ Cam ambalajlar ayrı kırıcı haznede güvenle toplanır.';
-      else if (doaState.wasteType === 'battery') chamberNote = '🔥 Güvenlik Notu: Piller presleme ünitesine girmez; alev geciktirici yalıtımlı haznede tartılır (20g = 1 Puan).';
+      else if (doaState.wasteType === 'battery') chamberNote = '🔥 Güvenlik Notu: Piller presleme ünitesine girmez; alev geciktirici yalıtımlı haznede tartılır (20g = 3 Puan).';
       else if (doaState.wasteType === 'cup') chamberNote = '💧 Sıvı kalıntıları yan drenaj gözüne boşaltıldıktan sonra bardak kabul edilir.';
 
       openModal(`
@@ -1885,8 +1886,8 @@
           ${doaState.wasteType === 'battery' ? `
             <div class="p-3 rounded-2xl bg-[#FFF8EB] dark:bg-[#2A2417] border border-amber-200 dark:border-amber-800/50 mb-3.5">
               <div class="flex items-center justify-between text-[12px] font-bold text-amber-800 dark:text-amber-300 mb-2">
-                <span>Hassas Tartım Sensörü (20g = 1 Puan):</span>
-                <span>${doaState.batteryGrams} gram (${Math.floor(doaState.batteryGrams / 20)} baz puan)</span>
+                <span>Hassas Tartım Sensörü (20g = 3 Puan):</span>
+                <span>${doaState.batteryGrams} gram (${Math.floor(doaState.batteryGrams / 20) * 3} baz puan)</span>
               </div>
               <div class="grid grid-cols-4 gap-1.5">
                 ${[20, 40, 60, 100].map(g => `
@@ -2400,7 +2401,7 @@
           <div class="py-4 space-y-3 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
             <p><strong>1. İMÜKART & MEDOA Kapsamı:</strong> İstanbul Medeniyet Üniversitesi İMÜKART uygulaması üzerinden sunulan MEDOA (Akıllı Depozito İade ve Kampüs İçi Teşvik Sistemi), kampüs içi geri dönüşüm teşvik puanlarının takibi ve harcanması amacıyla işletilmektedir.</p>
             <p><strong>2. KVKK ve Veri Minimizasyonu:</strong> Öğrenci kimlik ve atık iade verileri 6698 sayılı KVKK kapsamında yalnızca puan hesaplama, kademe belirleme ve anonimleştirilmiş sürdürülebilirlik raporlaması için işlenir; rol bazlı erişim yetkilendirmesi ile korunur.</p>
-            <p><strong>3. Puan ve Çarpan Kuralları:</strong> Karton bardak, plastik ve alüminyum 1 baz puan; cam 2 baz puan; atık pilin 20 gramı 1 baz puandır. Tüm kullanıcılar Kademe 1 (1,00x) ile başlar; her ayın sonunda yalnızca o ay teslim edilen toplam atık performansına göre bir sonraki ayın kademesi yükselir veya düşer.</p>
+            <p><strong>3. Puan ve Çarpan Kuralları:</strong> Karton bardak ve plastik 1 baz puan; alüminyum 2 baz puan; cam 3 baz puan; atık pilin 20 gramı 3 baz puandır. Tüm kullanıcılar Kademe 1 (1,00x) ile başlar; her ayın sonunda yalnızca o ay teslim edilen toplam atık performansına göre bir sonraki ayın kademesi yükselir veya düşer.</p>
           </div>
           <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] text-white font-semibold text-[14px]">Anladım</button>
         </div>

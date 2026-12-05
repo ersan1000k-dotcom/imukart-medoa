@@ -361,7 +361,7 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <div>
-              <div>Ay Sonu Kademe Geçişi Uygula</div>
+              <div>Ay Sonu Kademe Geçişi (Kısayol: M)</div>
               <div class="text-[11px] font-normal text-[#2D6E6F]">Bu ayki atık sayısına göre yeni aya geç</div>
             </div>
           </button>
@@ -514,7 +514,7 @@
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
-    // --- GİZLİ MASAÜSTÜ DEMO PANELİ ('D' TUŞU) ---
+    // --- GİZLİ SUNUM KISAYOLLARI ('D' PANEL, 'M' AY GEÇİŞİ, MOBİLDE 5 DOKUNUŞ) ---
     function toggleDesktopDemoPanel() {
       const panel = document.getElementById('desktopSidePanel');
       if (!panel) return;
@@ -525,6 +525,21 @@
         panel.classList.add('hidden');
         panel.classList.remove('flex');
       }
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    function handleSecretPresenterTap() {
+      secretTapCount += 1;
+      if (secretTapTimer) clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        simulateMonthEndRollover(true);
+        return;
+      }
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2400);
     }
 
     function demoAddPoints(pts) {
@@ -1189,7 +1204,7 @@
           <!-- Kurumsal Header -->
           <div class="pt-safe-header pb-5 px-6 flex flex-col items-center">
             ${getImuLogoSVG('sm')}
-            <div class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[#E9F7F5] text-[11px] font-semibold tracking-wide">
+            <div onclick="handleSecretPresenterTap()" class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[#E9F7F5] text-[11px] font-semibold tracking-wide select-none">
               MEDOA • Atıkları Dönüştür, Puanları Götür
             </div>
           </div>
@@ -1481,7 +1496,7 @@
 
           </div>
 
-          <div class="text-center text-[12.5px] font-medium text-slate-400 mt-5">v1.3.16</div>
+          <div onclick="handleSecretPresenterTap()" class="text-center text-[12.5px] font-medium text-slate-400 mt-5 select-none">v1.3.16</div>
         </div>
       `;
     }
@@ -1698,15 +1713,9 @@
             </div>
           </div>
 
-          <div class="space-y-2">
-            <button onclick="simulateMonthEndRollover(true)" class="w-full py-3 rounded-xl bg-[#1E6B6B] hover:bg-[#175555] text-white font-bold text-[13px] flex items-center justify-center gap-2 transition">
-              <span>🔄</span>
-              <span>Ay Sonu Kademe Geçişini Uygula (Sonraki Aya Geç)</span>
-            </button>
-            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">
-              Anladım
-            </button>
-          </div>
+          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#2F9493] hover:bg-[#267D7C] text-white font-semibold text-[14px] transition">
+            Anladım
+          </button>
         </div>
       `;
       openModal(html);
@@ -2380,12 +2389,14 @@
       openModal(html);
     }
 
-    // --- KLAVYE KISAYOLU ('D' TUŞU İLE GİZLİ DEMO PANELİ) ---
+    // --- KLAVYE KISAYOLLARI ('D' DEMO PANELİ, 'M' GİZLİ AY SONU KADEME GEÇİŞİ) ---
     document.addEventListener('keydown', function(e) {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if ((e.key === 'd' || e.key === 'D') && window.innerWidth > 480) {
         toggleDesktopDemoPanel();
+      } else if (e.key === 'm' || e.key === 'M') {
+        simulateMonthEndRollover(true);
       }
     });
 

@@ -240,7 +240,7 @@
   <!-- Main Presentation Wrapper -->
   <div class="w-full max-w-[1040px] flex flex-col md:flex-row items-center md:items-start justify-center gap-6">
 
-    <!-- ==================== PHONE FRAME (Responsive: Fullscreen on Mobile, iPhone Frame on Desktop) ==================== -->
+    <!-- ==================== PHONE FRAME (Responsive: Fullscreen on Mobile, Clean Centered iPhone Frame on Desktop) ==================== -->
     <div id="appRoot" class="fixed inset-0 md:relative md:inset-auto w-full h-full md:w-[396px] md:h-[836px] md:max-h-[92vh] bg-white dark:bg-[#0F1718] md:rounded-[48px] md:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] md:border-[10px] md:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
 
       <!-- iOS Status Bar (Visible on Desktop Frame & Top of App) -->
@@ -340,15 +340,15 @@
 
     </div>
 
-    <!-- ==================== DESKTOP PRESENTATION / LIVE DEMO PANEL ==================== -->
-    <div class="hidden lg:flex flex-col w-[300px] shrink-0">
+    <!-- ==================== DESKTOP PRESENTATION / LIVE DEMO PANEL (Varsayılan Gizli — Klavyeden 'D' ile Aç/Kapat) ==================== -->
+    <div id="desktopSidePanel" class="hidden flex-col w-[300px] shrink-0">
       <div class="bg-white/90 backdrop-blur-md border border-[#D7E2E2] rounded-[24px] p-5 shadow-[0_12px_36px_rgba(27,99,100,0.08)]">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#18A34A] animate-pulse"></span>
             <h2 class="text-[14px] font-bold text-[#143E3F]">Sunum / Canlı Demo</h2>
           </div>
-          <button onclick="toggleDemoBody()" id="demoToggleBtn" class="text-[11px] font-semibold text-[#33908D] hover:underline">Gizle</button>
+          <button onclick="toggleDesktopDemoPanel()" class="text-[11px] font-semibold text-[#33908D] hover:underline">Kapat (D)</button>
         </div>
 
         <div id="demoPanelBody" class="space-y-2.5">
@@ -536,6 +536,19 @@
       return state.transactions
         .filter(filterFn)
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    // --- DEMO PANEL TOGGLE (Keyboard 'D' or ?demo=1) ---
+    function toggleDesktopDemoPanel() {
+      const panel = document.getElementById('desktopSidePanel');
+      if (!panel) return;
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }
     }
 
     // --- DEMO HELPER ACTIONS ---
@@ -783,14 +796,6 @@
     function scrollStripBy(id, delta) {
       const el = document.getElementById(id);
       if (el) el.scrollBy({ left: delta, behavior: 'smooth' });
-    }
-
-    // --- DEMO PANEL TOGGLE ---
-    function toggleDemoBody() {
-      const body = document.getElementById('demoPanelBody');
-      const btn = document.getElementById('demoToggleBtn');
-      body.classList.toggle('hidden');
-      btn.textContent = body.classList.contains('hidden') ? 'Göster' : 'Gizle';
     }
 
     // =========================================================================
@@ -2259,12 +2264,24 @@
       openModal(html);
     }
 
+    // --- KEYBOARD SHORTCUT: Press 'D' on desktop to toggle Demo Panel ---
+    document.addEventListener('keydown', function(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.key === 'd' || e.key === 'D') && window.innerWidth >= 1024) {
+        toggleDesktopDemoPanel();
+      }
+    });
+
     // --- INITIALIZE APP ---
     window.onload = function() {
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
       updateStatusBarColor();
       window.addEventListener('resize', updateStatusBarColor);
+      if (new URLSearchParams(window.location.search).get('demo') === '1' && window.innerWidth >= 1024) {
+        toggleDesktopDemoPanel();
+      }
       render();
     };
   </script>

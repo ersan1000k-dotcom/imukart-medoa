@@ -5,10 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="İMÜKART" />
+  <meta name="apple-mobile-web-app-title" content="Imukart" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta id="themeColorMeta" name="theme-color" content="#1E6B6B" />
-  <title>İMÜKART • MEDOA Akıllı Depozito İade Sistemi</title>
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" sizes="512x512" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <title>Imukart • MEDOA Akıllı Depozito İade Sistemi</title>
+  <!-- Orijinal Imukart Ana Ekran Simgesini (PNG) Dinamik Üreten Betik -->
+  <script>
+    (function generateImukartAppIcon() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Beyazdan yumuşak buz mavisi-turkuaza arka plan geçişi (iOS tam kare doldurma)
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+        bgGrad.addColorStop(0.0, '#FFFFFF');
+        bgGrad.addColorStop(0.36, '#F4FAFB');
+        bgGrad.addColorStop(0.76, '#C8E3E8');
+        bgGrad.addColorStop(1.0, '#96C3CD');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 2. Orijinal İMÜ amblemi yolu (sol tek çubuk + basamaklı kemer + sağ U form)
+        function traceImuEmblem(c) {
+          c.beginPath();
+          // Sol tek dikey çubuk
+          c.rect(102, 232, 34, 152);
+          // Orta basamaklı çift kemer yapısı
+          c.moveTo(156, 384);
+          c.lineTo(156, 178);
+          c.lineTo(210, 178);
+          c.lineTo(210, 122);
+          c.lineTo(302, 122);
+          c.lineTo(302, 384);
+          c.lineTo(268, 384);
+          c.lineTo(268, 156);
+          c.lineTo(244, 156);
+          c.lineTo(244, 384);
+          c.lineTo(210, 384);
+          c.lineTo(210, 212);
+          c.lineTo(190, 212);
+          c.lineTo(190, 384);
+          c.closePath();
+          // Sağ U şeklinde birleşik çubuklar
+          c.moveTo(322, 178);
+          c.lineTo(356, 178);
+          c.lineTo(356, 350);
+          c.lineTo(376, 350);
+          c.lineTo(376, 232);
+          c.lineTo(410, 232);
+          c.lineTo(410, 384);
+          c.lineTo(322, 384);
+          c.closePath();
+        }
+
+        // Yumuşak dış gölge
+        ctx.save();
+        ctx.shadowColor = 'rgba(30, 95, 105, 0.24)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 6;
+        const logoGrad = ctx.createLinearGradient(0, 122, 0, 384);
+        logoGrad.addColorStop(0.0, '#36D4DF');
+        logoGrad.addColorStop(0.42, '#22A8B5');
+        logoGrad.addColorStop(1.0, '#397F88');
+        ctx.fillStyle = logoGrad;
+        traceImuEmblem(ctx);
+        ctx.fill();
+        ctx.restore();
+
+        // Parlak üst cam / bevel kenar vurgusu
+        ctx.save();
+        const edgeGrad = ctx.createLinearGradient(0, 122, 0, 384);
+        edgeGrad.addColorStop(0.0, 'rgba(175, 250, 255, 0.85)');
+        edgeGrad.addColorStop(0.5, 'rgba(46, 185, 196, 0.35)');
+        edgeGrad.addColorStop(1.0, 'rgba(26, 86, 94, 0.45)');
+        ctx.strokeStyle = edgeGrad;
+        ctx.lineWidth = 4;
+        traceImuEmblem(ctx);
+        ctx.stroke();
+        ctx.restore();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const touchIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('faviconLink');
+        if (touchIcon) touchIcon.href = pngUrl;
+        if (favIcon) favIcon.href = pngUrl;
+
+        // Android & PWA Manifest bağlantısı
+        const manifest = {
+          name: 'Imukart',
+          short_name: 'Imukart',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#1E6B6B',
+          theme_color: '#1E6B6B',
+          icons: [
+            { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {
+        // Canvas desteklenmezse sessizce devam et
+      }
+    })();
+  </script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,18 +478,19 @@
           }
         ],
         transactions: [
-          { id: 1, title: 'Yemekhane', date: '02.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 3 },
-          { id: 2, title: 'Yemekhane', date: '01.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 4 },
-          { id: 3, title: 'Coffy • Orta Boy Kahve', date: '04.12.2026', amount: '-50 Puan', type: 'expense', category: 'medoa', daysAgo: 1 },
-          { id: 4, title: 'MEDOA • DOA-02 Kütüphane', date: '03.12.2026', amount: '+15 Puan', type: 'earn', category: 'medoa', daysAgo: 2 },
-          { id: 5, title: 'Zeytin Cafe • Çay-Kahve', date: '26.11.2026', amount: '-25 Puan', type: 'expense', category: 'medoa', daysAgo: 9 },
-          { id: 6, title: 'MEDOA • DOA-03 B Blok', date: '22.11.2026', amount: '+24 Puan', type: 'earn', category: 'medoa', daysAgo: 13 },
-          { id: 7, title: 'Kredi Yükleme', date: '10.11.2026', amount: '+₺250,00', type: 'earn', category: 'imukart', daysAgo: 25 }
+          { id: 1, timestamp: 1796385600000, title: 'Coffy • 1 Orta Boy Kahve', date: '04.12.2026', amount: '-50 Puan', type: 'expense', category: 'medoa', daysAgo: 1 },
+          { id: 2, timestamp: 1796299200000, title: 'MEDOA • DOA-02 Kütüphane', date: '03.12.2026', amount: '+15 Puan', type: 'earn', category: 'medoa', daysAgo: 2 },
+          { id: 3, timestamp: 1796212800000, title: 'Yemekhane', date: '02.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 3 },
+          { id: 4, timestamp: 1796126400000, title: 'Yemekhane', date: '01.12.2026', amount: '₺0,00', type: 'expense', category: 'imukart', daysAgo: 4 },
+          { id: 5, timestamp: 1795694400000, title: 'Zeytin Cafe • Çay-Kahve', date: '26.11.2026', amount: '-25 Puan', type: 'expense', category: 'medoa', daysAgo: 9 },
+          { id: 6, timestamp: 1795348800000, title: 'MEDOA • DOA-03 B Blok', date: '22.11.2026', amount: '+24 Puan', type: 'earn', category: 'medoa', daysAgo: 13 },
+          { id: 7, timestamp: 1794312000000, title: 'Kredi Yükleme', date: '10.11.2026', amount: '+₺250,00', type: 'earn', category: 'imukart', daysAgo: 25 }
         ]
       };
     }
 
     let state = getInitialState();
+    let txSeq = 1;
 
     // --- LIVE REAL-TIME CLOCK ---
     function updateLiveClock() {
@@ -394,9 +502,51 @@
       clockEl.textContent = `${hh}:${mm}`;
     }
 
+    // --- CHRONOLOGICAL TRANSACTION HELPERS ---
+    function getTodayDateStr() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function getNowTimeStr() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function addTransaction({ title, amount, type, category }) {
+      const ts = Date.now() + (txSeq++);
+      state.transactions.unshift({
+        id: ts,
+        timestamp: ts,
+        title,
+        date: `${getTodayDateStr()} • ${getNowTimeStr()}`,
+        amount,
+        type,
+        category,
+        daysAgo: 0
+      });
+    }
+
+    function getSortedTransactions(filterFn = () => true) {
+      return state.transactions
+        .filter(filterFn)
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
     // --- DEMO HELPER ACTIONS ---
     function demoAddPoints(pts) {
       state.medoaPoints += pts;
+      addTransaction({
+        title: 'MEDOA • Puan Kazanımı',
+        amount: `+${pts} Puan`,
+        type: 'earn',
+        category: 'medoa'
+      });
       render();
       showToast(`Demo: +${pts} MEDOA Puanı eklendi.`);
     }
@@ -465,23 +615,15 @@
       return '₺' + val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function getTodayDateStr() {
-      return '05.12.2026';
-    }
-    // --- IMU CORPORATE SVG LOGO (Birebir İMÜKART oranları) ---
+    // --- IMU CORPORATE SVG LOGO (Birebir İMÜKART & İkon oranları) ---
     function getImuLogoSVG(size = 'md') {
       const h = size === 'sm' ? 'h-8' : 'h-[42px]';
       return `
         <div class="flex flex-col items-center select-none">
-          <svg class="${h} w-auto text-white mb-1" viewBox="0 0 76 48" fill="currentColor" aria-label="İstanbul Medeniyet Üniversitesi Logosu">
-            <rect x="6" y="24" width="6" height="22" rx="0.8"/>
-            <rect x="16" y="13" width="6" height="33" rx="0.8"/>
-            <rect x="16" y="13" width="14" height="5.2" rx="0.8"/>
-            <rect x="26" y="4" width="6" height="42" rx="0.8"/>
-            <rect x="26" y="4" width="24" height="5.5" rx="0.8"/>
-            <rect x="44" y="4" width="6" height="42" rx="0.8"/>
-            <rect x="54" y="13" width="6" height="33" rx="0.8"/>
-            <rect x="64" y="24" width="6" height="22" rx="0.8"/>
+          <svg class="${h} w-auto text-white mb-1" viewBox="0 0 80 50" fill="currentColor" aria-label="İstanbul Medeniyet Üniversitesi Logosu">
+            <rect x="6" y="22" width="6.5" height="26" rx="0.7"/>
+            <path d="M16.5 48V12.5H27V3H44.5V48H38V9.5H33.5V48H27V19H23V48H16.5Z"/>
+            <path d="M48.5 12.5H55V41.5H59V22H65.5V48H48.5V12.5Z"/>
           </svg>
           <div class="text-white text-[13px] font-bold tracking-[0.025em] leading-[1.18] text-center">
             İSTANBUL MEDENİYET<br/>ÜNİVERSİTESİ
@@ -674,7 +816,7 @@
     function renderHomeScreen() {
       const tierInfo = getCurrentTierInfo();
       const maxDays = state.txFilter === 'Son 7 Gün' ? 7 : (state.txFilter === 'Son 30 Gün' ? 30 : 999);
-      const filteredTx = state.transactions.filter(t => t.daysAgo <= maxDays);
+      const filteredTx = getSortedTransactions(t => t.daysAgo <= maxDays);
 
       return `
         <div class="min-h-full bg-[#1E6B6B] flex flex-col">
@@ -968,23 +1110,11 @@
       const tlAmount = pts / 10;
       state.medoaPoints -= pts;
       state.balance += tlAmount;
-      state.transactions.unshift({
-        id: Date.now(),
-        title: `MEDOA Puan Aktarımı (${pts} Puan)`,
-        date: getTodayDateStr(),
+      addTransaction({
+        title: `MEDOA Puan Aktarımı (-${pts} P)`,
         amount: '+' + formatTL(tlAmount),
         type: 'earn',
-        category: 'imukart',
-        daysAgo: 0
-      });
-      state.transactions.unshift({
-        id: Date.now() + 1,
-        title: `İMÜKART Bakiyesine Aktarım (${formatTL(tlAmount)})`,
-        date: getTodayDateStr(),
-        amount: `-${pts} Puan`,
-        type: 'expense',
-        category: 'medoa',
-        daysAgo: 0
+        category: 'both'
       });
       navigate('home');
       showToast(`${pts} MEDOA Puanı ile ${formatTL(tlAmount)} bakiye yüklendi.`);
@@ -994,14 +1124,11 @@
       e.preventDefault();
       const amount = parseFloat(document.getElementById('topupAmount').value);
       state.balance += amount;
-      state.transactions.unshift({
-        id: Date.now(),
+      addTransaction({
         title: 'Kredi Yükleme',
-        date: getTodayDateStr(),
         amount: '+' + formatTL(amount),
         type: 'earn',
-        category: 'imukart',
-        daysAgo: 0
+        category: 'imukart'
       });
       navigate('home');
       showToast(`${formatTL(amount)} bakiye başarıyla yüklendi.`);
@@ -1011,7 +1138,7 @@
     function renderMedoaScreen() {
       const tier = getCurrentTierInfo();
       const batteryUnits = Math.floor(state.waste.batteryGrams / 50);
-      const medoaTxs = state.transactions.filter(t => t.category === 'medoa').slice(0, 5);
+      const medoaTxs = getSortedTransactions(t => t.category === 'medoa' || t.category === 'both').slice(0, 8);
       // Circular progress math (r=22 -> circumference = 138.2)
       const dashOffset = 138.2 - (138.2 * tier.progress) / 100;
 
@@ -1689,14 +1816,11 @@
         state.medoaPoints += earnedPoints;
         machine.fill = Math.min(98, machine.fill + 1);
 
-        state.transactions.unshift({
-          id: Date.now(),
-          title: `MEDOA • ${machine.id} ${machine.shortName} (Otomatik)`,
-          date: getTodayDateStr(),
+        addTransaction({
+          title: `MEDOA • ${machine.id} ${machine.shortName}`,
           amount: `+${earnedPoints} Puan`,
           type: 'earn',
-          category: 'medoa',
-          daysAgo: 0
+          category: 'medoa'
         });
 
         const newTierInfo = getCurrentTierInfo();
@@ -2016,31 +2140,16 @@
         place,
         title,
         pts,
-        date: getTodayDateStr()
+        date: `${getTodayDateStr()} • ${getNowTimeStr()}`
       };
       state.activeCoupons.unshift(coupon);
 
-      state.transactions.unshift({
-        id: Date.now(),
-        title: `${place} (${title})`,
-        date: getTodayDateStr(),
+      addTransaction({
+        title: `${place} • ${title}`,
         amount: `-${pts} Puan`,
         type: 'expense',
-        category: 'medoa',
-        daysAgo: 0
+        category: 'medoa'
       });
-
-      if (alsoLogImukart) {
-        state.transactions.unshift({
-          id: Date.now() + 1,
-          title: 'Yemekhane (MEDOA 1 Yemek Hakkı)',
-          date: getTodayDateStr(),
-          amount: '₺0,00',
-          type: 'expense',
-          category: 'imukart',
-          daysAgo: 0
-        });
-      }
 
       render();
       showCouponDetailModal(coupon);

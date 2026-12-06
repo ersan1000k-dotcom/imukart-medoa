@@ -231,13 +231,13 @@
     }
   </style>
 </head>
-<body class="bg-white min-[481px]:bg-[#E6ECEC] min-[481px]:py-6 min-[481px]:px-4 min-h-[100dvh] flex items-center justify-center overflow-x-hidden">
+<body class="bg-[#1E6B6B] min-[481px]:bg-[#E6ECEC] min-[481px]:py-6 min-[481px]:px-4 min-h-[100dvh] flex items-center justify-center overflow-x-hidden">
 
   <!-- Ana Sunum & Mobil Görünüm Kapsayıcısı -->
   <div class="w-full max-w-[1040px] flex flex-col min-[481px]:flex-row items-center min-[481px]:items-start justify-center gap-6">
 
     <!-- ==================== TELEFON ÇERÇEVESİ ==================== -->
-    <div id="appRoot" class="fixed inset-0 min-[481px]:relative min-[481px]:inset-auto w-full min-[481px]:w-[396px] min-[481px]:h-[836px] min-[481px]:max-h-[92vh] bg-white dark:bg-[#0F1718] min-[481px]:rounded-[48px] min-[481px]:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] min-[481px]:border-[10px] min-[481px]:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
+    <div id="appRoot" class="fixed inset-0 min-[481px]:relative min-[481px]:inset-auto w-full min-h-[100lvh] min-[481px]:min-h-0 min-[481px]:w-[396px] min-[481px]:h-[836px] min-[481px]:max-h-[92vh] bg-white dark:bg-[#0F1718] min-[481px]:rounded-[48px] min-[481px]:shadow-[0_28px_70px_-15px_rgba(15,35,36,0.38)] min-[481px]:border-[10px] min-[481px]:border-[#181C1D] flex flex-col overflow-hidden theme-transition">
 
       <!-- iOS Durum Çubuğu (Masaüstü çerçevesinde canlı saat SS:DD) -->
       <div id="statusBar" class="hidden min-[481px]:flex items-center justify-between px-7 pt-3 pb-1.5 text-[13px] font-semibold z-40 shrink-0 select-none transition-colors duration-200">
@@ -1172,6 +1172,7 @@
       const meta = document.getElementById('themeColorMeta');
       const darkHeaderScreens = ['home', 'medoa', 'login'];
       const hasDarkHeader = darkHeaderScreens.includes(state.currentScreen);
+      const headerBg = hasDarkHeader ? '#1E6B6B' : (state.darkMode ? '#0F1718' : '#FFFFFF');
 
       if (sb) {
         if (hasDarkHeader) {
@@ -1181,14 +1182,11 @@
         }
       }
       if (meta) {
-        meta.setAttribute('content', hasDarkHeader ? '#1E6B6B' : (state.darkMode ? '#0F1718' : '#FFFFFF'));
+        meta.setAttribute('content', headerBg);
       }
       if (window.innerWidth <= 480) {
-        const mobileBottomBg = state.currentScreen === 'login'
-          ? '#1E6B6B'
-          : (state.darkMode ? '#0F1718' : '#FFFFFF');
-        document.documentElement.style.backgroundColor = mobileBottomBg;
-        document.body.style.backgroundColor = mobileBottomBg;
+        document.documentElement.style.backgroundColor = headerBg;
+        document.body.style.backgroundColor = headerBg;
       } else {
         document.documentElement.style.backgroundColor = '';
         document.body.style.backgroundColor = '';

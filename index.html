@@ -496,6 +496,83 @@
     let doaTimeoutInterval = null;
     let doaCountdownRaf = null;
     let activeDoaSession = null;
+    let activeCameraStream = null;
+    let qrDetectTimer = null;
+
+    function stopCameraStream() {
+      if (qrDetectTimer) {
+        clearInterval(qrDetectTimer);
+        qrDetectTimer = null;
+      }
+      if (activeCameraStream) {
+        try {
+          activeCameraStream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+        activeCameraStream = null;
+      }
+    }
+
+    async function startCameraPreview(videoId, fallbackId, badgeId, onQrDetected = null) {
+      stopCameraStream();
+      const videoEl = document.getElementById(videoId);
+      const fallbackEl = document.getElementById(fallbackId);
+      const badgeEl = document.getElementById(badgeId);
+      if (!videoEl) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (badgeEl) badgeEl.textContent = 'Kamera desteklenmiyor';
+        return;
+      }
+
+      try {
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+        } catch (errEnv) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
+        if (!document.getElementById(videoId)) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+
+        activeCameraStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        videoEl.classList.remove('hidden');
+        if (fallbackEl) fallbackEl.classList.add('hidden');
+        if (badgeEl) {
+          badgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-pulse inline-block mr-1"></span>Kamera Aktif';
+        }
+
+        if (onQrDetected && 'BarcodeDetector' in window) {
+          try {
+            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            qrDetectTimer = setInterval(async () => {
+              if (!activeCameraStream || videoEl.readyState < 2) return;
+              try {
+                const codes = await detector.detect(videoEl);
+                if (codes && codes.length > 0) {
+                  stopCameraStream();
+                  onQrDetected(codes[0].rawValue);
+                }
+              } catch (e) {}
+            }, 450);
+          } catch (e) {}
+        }
+      } catch (err) {
+        if (badgeEl) badgeEl.textContent = 'Kamera izni kapalı';
+        const hintEl = fallbackEl ? fallbackEl.querySelector('[data-cam-hint]') : null;
+        if (hintEl) {
+          hintEl.textContent = 'Kamera izni verilmedi • Alttaki butonla devam edebilirsiniz';
+        }
+      }
+    }
 
     function getUserInitials(name) {
       const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -1228,6 +1305,7 @@
     }
 
     function closeModal() {
+      stopCameraStream();
       clearDoaTimers();
       const overlay = document.getElementById('modalOverlay');
       if (overlay) overlay.classList.add('hidden');
@@ -1349,6 +1427,7 @@
     }
 
     function scanReceiptAuto() {
+      stopCameraStream();
       const cafes = ['Coffy', 'Zeytin Cafe', 'Mom Cafe'];
       const cafeName = cafes[state.receiptScanIndex % cafes.length];
       state.receiptScanIndex += 1;
@@ -1597,20 +1676,27 @@
             <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
           </div>
 
-          <div class="relative rounded-[24px] bg-gradient-to-br from-[#164E4F] to-[#1E6B6B] p-5 text-white overflow-hidden mb-4">
+          <div class="relative rounded-[24px] bg-gradient-to-br from-[#164E4F] to-[#1E6B6B] p-4 text-white overflow-hidden mb-4">
             <div class="flex flex-col items-center">
-              <div class="relative w-32 h-32 rounded-2xl border-2 border-white/40 bg-black/20 flex items-center justify-center mb-3 overflow-hidden">
-                <div class="absolute top-2 left-2 w-4 h-4 border-t-[3px] border-l-[3px] border-[#5EEAD4] rounded-tl-md"></div>
-                <div class="absolute top-2 right-2 w-4 h-4 border-t-[3px] border-r-[3px] border-[#5EEAD4] rounded-tr-md"></div>
-                <div class="absolute bottom-2 left-2 w-4 h-4 border-b-[3px] border-l-[3px] border-[#5EEAD4] rounded-bl-md"></div>
-                <div class="absolute bottom-2 right-2 w-4 h-4 border-b-[3px] border-r-[3px] border-[#5EEAD4] rounded-br-md"></div>
-                <div class="absolute inset-x-3 top-3 h-[2px] bg-[#5EEAD4] shadow-[0_0_10px_#5EEAD4] scan-line"></div>
-                <svg class="w-16 h-16 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                  <rect x="3" y="3" width="7" height="7" rx="1"/>
-                  <rect x="14" y="3" width="7" height="7" rx="1"/>
-                  <rect x="3" y="14" width="7" height="7" rx="1"/>
-                  <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z" fill="currentColor" stroke="none"/>
-                </svg>
+              <div class="mb-2.5 px-2.5 py-0.5 rounded-full bg-black/30 border border-white/15 text-[10.5px] font-semibold text-teal-100 flex items-center">
+                <span id="qrCameraBadge">Kamera açılıyor...</span>
+              </div>
+              <div class="relative w-44 h-44 rounded-2xl border-2 border-white/40 bg-black/40 flex items-center justify-center mb-3 overflow-hidden shadow-inner">
+                <video id="qrCameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                <div id="qrCameraFallback" class="flex flex-col items-center justify-center px-3 text-center">
+                  <svg class="w-14 h-14 text-white/85 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <span data-cam-hint class="text-[10px] text-teal-100/85 leading-tight">Kamera başlatılıyor...</span>
+                </div>
+                <div class="pointer-events-none absolute top-2.5 left-2.5 w-5 h-5 border-t-[3px] border-l-[3px] border-[#5EEAD4] rounded-tl-md"></div>
+                <div class="pointer-events-none absolute top-2.5 right-2.5 w-5 h-5 border-t-[3px] border-r-[3px] border-[#5EEAD4] rounded-tr-md"></div>
+                <div class="pointer-events-none absolute bottom-2.5 left-2.5 w-5 h-5 border-b-[3px] border-l-[3px] border-[#5EEAD4] rounded-bl-md"></div>
+                <div class="pointer-events-none absolute bottom-2.5 right-2.5 w-5 h-5 border-b-[3px] border-r-[3px] border-[#5EEAD4] rounded-br-md"></div>
+                <div class="pointer-events-none absolute inset-x-3 top-4 h-[2px] bg-[#5EEAD4] shadow-[0_0_10px_#5EEAD4] scan-line"></div>
               </div>
               <div class="text-[13px] font-bold">DOA Üzerindeki QR Kodu Okutun</div>
               <div class="text-[11px] text-teal-100/90 mt-0.5 text-center">4 bölme aynı anda açılır; sensörler atık türünü, adedini ve pil gramajını otomatik algılar</div>
@@ -1653,9 +1739,11 @@
         </div>
       `;
       openModal(html);
+      startCameraPreview('qrCameraVideo', 'qrCameraFallback', 'qrCameraBadge', () => startDoaAutoSession(autoMachineId));
     }
 
     function startDoaAutoSession(machineId) {
+      stopCameraStream();
       clearDoaTimers();
       const machine = state.machines.find(x => x.id === machineId) || state.machines[0];
       const tier = getCurrentTierInfo();
@@ -2421,18 +2509,25 @@
             <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
           </div>
 
-          <div class="relative rounded-[24px] bg-gradient-to-br from-[#164E4F] to-[#1E6B6B] p-5 text-white overflow-hidden mb-4">
+          <div class="relative rounded-[24px] bg-gradient-to-br from-[#164E4F] to-[#1E6B6B] p-4 text-white overflow-hidden mb-4">
             <div class="flex flex-col items-center">
-              <div class="relative w-36 h-36 rounded-2xl border-2 border-white/40 bg-black/20 flex items-center justify-center mb-3 overflow-hidden">
-                <div class="absolute top-2 left-2 w-4 h-4 border-t-[3px] border-l-[3px] border-[#5EEAD4] rounded-tl-md"></div>
-                <div class="absolute top-2 right-2 w-4 h-4 border-t-[3px] border-r-[3px] border-[#5EEAD4] rounded-tr-md"></div>
-                <div class="absolute bottom-2 left-2 w-4 h-4 border-b-[3px] border-l-[3px] border-[#5EEAD4] rounded-bl-md"></div>
-                <div class="absolute bottom-2 right-2 w-4 h-4 border-b-[3px] border-r-[3px] border-[#5EEAD4] rounded-br-md"></div>
-                <div class="absolute inset-x-3 top-3 h-[2px] bg-[#5EEAD4] shadow-[0_0_10px_#5EEAD4] scan-line"></div>
-                <svg class="w-16 h-16 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5 5 3z"/>
-                  <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/>
-                </svg>
+              <div class="mb-2.5 px-2.5 py-0.5 rounded-full bg-black/30 border border-white/15 text-[10.5px] font-semibold text-teal-100 flex items-center">
+                <span id="receiptCameraBadge">Kamera açılıyor...</span>
+              </div>
+              <div class="relative w-44 h-44 rounded-2xl border-2 border-white/40 bg-black/40 flex items-center justify-center mb-3 overflow-hidden shadow-inner">
+                <video id="receiptCameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                <div id="receiptCameraFallback" class="flex flex-col items-center justify-center px-3 text-center">
+                  <svg class="w-14 h-14 text-white/85 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5 5 3z"/>
+                    <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/>
+                  </svg>
+                  <span data-cam-hint class="text-[10px] text-teal-100/85 leading-tight">Kamera başlatılıyor...</span>
+                </div>
+                <div class="pointer-events-none absolute top-2.5 left-2.5 w-5 h-5 border-t-[3px] border-l-[3px] border-[#5EEAD4] rounded-tl-md"></div>
+                <div class="pointer-events-none absolute top-2.5 right-2.5 w-5 h-5 border-t-[3px] border-r-[3px] border-[#5EEAD4] rounded-tr-md"></div>
+                <div class="pointer-events-none absolute bottom-2.5 left-2.5 w-5 h-5 border-b-[3px] border-l-[3px] border-[#5EEAD4] rounded-bl-md"></div>
+                <div class="pointer-events-none absolute bottom-2.5 right-2.5 w-5 h-5 border-b-[3px] border-r-[3px] border-[#5EEAD4] rounded-br-md"></div>
+                <div class="pointer-events-none absolute inset-x-3 top-4 h-[2px] bg-[#5EEAD4] shadow-[0_0_10px_#5EEAD4] scan-line"></div>
               </div>
               <div class="text-[13px] font-bold">Fişi Çerçeveye Hizalayın</div>
               <div class="text-[11px] text-teal-100/90 mt-0.5 text-center">Kafe ve içecek adedi fiş üzerinden otomatik algılanır</div>
@@ -2449,6 +2544,7 @@
         </div>
       `;
       openModal(html);
+      startCameraPreview('receiptCameraVideo', 'receiptCameraFallback', 'receiptCameraBadge', () => scanReceiptAuto());
     }
 
     // --- DOA MAKİNE DETAY MODALI ---

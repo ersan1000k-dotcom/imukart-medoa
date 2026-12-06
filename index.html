@@ -492,6 +492,7 @@
     let toastTimer = null;
     let doaDropTimers = [];
     let doaTimeoutInterval = null;
+    let doaCountdownRaf = null;
     let activeDoaSession = null;
 
     // --- ANLAŞMALI KAMPÜS NOKTALARI (1 PUAN = 1 TL) ---
@@ -1193,6 +1194,10 @@
         clearInterval(doaTimeoutInterval);
         doaTimeoutInterval = null;
       }
+      if (doaCountdownRaf) {
+        cancelAnimationFrame(doaCountdownRaf);
+        doaCountdownRaf = null;
+      }
       activeDoaSession = null;
     }
 
@@ -1727,21 +1732,40 @@
               if (!activeDoaSession) return;
               Object.keys(activeDoaSession.bins).forEach(k => activeDoaSession.bins[k].active = false);
               activeDoaSession.countdown = 10;
+              activeDoaSession.countdownPct = 100;
               activeDoaSession.statusText = 'Yeni atık bekleniyor... 10 sn içinde işlem otomatik tamamlanır.';
               renderDoaLiveModal();
 
-              doaTimeoutInterval = setInterval(() => {
-                if (!activeDoaSession) {
-                  clearDoaTimers();
+              const durationMs = 10000;
+              const startTime = performance.now();
+
+              function tickCountdown(now) {
+                if (!activeDoaSession || activeDoaSession.finished) {
+                  doaCountdownRaf = null;
                   return;
                 }
-                activeDoaSession.countdown -= 1;
-                if (activeDoaSession.countdown <= 0) {
+                const elapsed = now - startTime;
+                const remainingMs = Math.max(0, durationMs - elapsed);
+                const pct = (remainingMs / durationMs) * 100;
+                const secs = Math.ceil(remainingMs / 1000);
+
+                activeDoaSession.countdownPct = pct;
+                activeDoaSession.countdown = secs;
+
+                const barEl = document.getElementById('doaCountdownBar');
+                const badgeEl = document.getElementById('doaCountdownBadge');
+                if (barEl) barEl.style.width = `${pct}%`;
+                if (badgeEl) badgeEl.textContent = `${secs} sn`;
+
+                if (remainingMs <= 0) {
+                  doaCountdownRaf = null;
                   finalizeDoaAutoSession();
                 } else {
-                  renderDoaLiveModal();
+                  doaCountdownRaf = requestAnimationFrame(tickCountdown);
                 }
-              }, 1000);
+              }
+
+              doaCountdownRaf = requestAnimationFrame(tickCountdown);
             }, 900);
             doaDropTimers.push(startCountdownTimer);
           }
@@ -1767,7 +1791,7 @@
       const bin3Summary = s.bins.battery.grams > 0 ? `${s.bins.battery.grams} gram tartıldı` : 'Terazi hazır';
       const bin4Summary = s.bins.cup.count > 0 ? `${s.bins.cup.count} Adet onaylandı` : `Hazne açık (${state.cupRights} hak)`;
 
-      const countdownPct = s.countdown !== null ? Math.round((s.countdown / 10) * 100) : 0;
+      const countdownPct = s.countdown !== null ? (s.countdownPct ?? 100) : 0;
 
       const html = `
         <div class="p-5 pb-7">
@@ -1879,10 +1903,10 @@
               ? `
                 <div class="flex items-center justify-between text-[12px] font-bold text-amber-800 dark:text-amber-300 mb-1.5">
                   <span>Otomatik oturum kapanışı (onay gerekmez)</span>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px]">${s.countdown} sn</span>
+                  <span id="doaCountdownBadge" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px]">${s.countdown} sn</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-amber-200/70 dark:bg-amber-900/60 overflow-hidden">
-                  <div class="h-full bg-amber-500 rounded-full transition-all duration-700" style="width:${countdownPct}%"></div>
+                  <div id="doaCountdownBar" class="h-full bg-amber-500 rounded-full will-change-[width]" style="width:${countdownPct}%"></div>
                 </div>
               `
               : `
